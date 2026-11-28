@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from gaia.agents.agent_context import AgentContext
 from gaia.tools.base import ToolResult
@@ -47,14 +47,16 @@ def check_time_window(
     max_days: int = 90,
 ) -> ToolResult | None:
     """Validate bounded query window without allowing unbounded scans."""
-    if start_time >= end_time:
+    st = start_time if start_time.tzinfo else start_time.replace(tzinfo=timezone.utc)
+    et = end_time if end_time.tzinfo else end_time.replace(tzinfo=timezone.utc)
+    if st >= et:
         return ToolResult(
             tool_name=tool_name,
             status="error",
             reason_code="invalid_date_range",
             message="start_time must be strictly earlier than end_time.",
         )
-    if (end_time - start_time) > timedelta(days=max_days):
+    if (et - st) > timedelta(days=max_days):
         return ToolResult(
             tool_name=tool_name,
             status="error",

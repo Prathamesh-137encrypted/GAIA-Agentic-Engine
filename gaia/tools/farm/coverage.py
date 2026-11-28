@@ -26,8 +26,11 @@ class FarmCoverageOutput(BaseModel):
     plot_id: str | None = None
     devices: list[dict[str, Any]] = Field(default_factory=list)
     overall_status: str = "unknown"
+    raw_status_summary: dict[str, int] = Field(default_factory=dict)
     completeness_pct: float | None = None
     missing_readings_count: int = 0
+    disabled_count: int = 0
+    offline_windows: int = 0
     disabled_sensors: list[str] = Field(default_factory=list)
     missing_windows: list[dict[str, Any]] = Field(default_factory=list)
 
@@ -90,8 +93,11 @@ class FarmCoverageTool(BaseTool[FarmCoverageInput, FarmCoverageOutput]):
             plot_id=res.plot_id,
             devices=res.devices,
             overall_status=res.overall_status,
+            raw_status_summary=res.raw_status_summary,
             completeness_pct=res.completeness_pct,
             missing_readings_count=res.missing_readings_count,
+            disabled_count=res.disabled_count,
+            offline_windows=res.offline_windows,
             disabled_sensors=res.disabled_sensors,
             missing_windows=res.missing_windows,
         )

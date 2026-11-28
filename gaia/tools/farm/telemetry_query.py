@@ -12,24 +12,60 @@ from gaia.providers.farm_data.base import FarmDataProvider
 from gaia.tools.base import BaseTool, ToolResult
 from gaia.tools.farm._auth import check_farm_scope, check_time_window
 
+# Canonical sensor registry matching GAIA Backend (`app/domain/sensors/registry.py`)
 ALLOWLISTED_SENSORS: frozenset[str] = frozenset(
     {
-        "soil_moisture",
-        "air_temperature",
+        "temperature",
         "humidity",
-        "rainfall_mm",
-        "soil_ec",
-        "soil_ph",
-        "leaf_wetness",
-        "light_lux",
+        "soil_moisture",
+        "soil_moisture_adc",
+        "mq2",
+        "mq5",
+        "mq6",
+        "distance_cm",
+        "battery_v",
     }
 )
+
+SENSOR_ALIASES: dict[str, str] = {
+    "temp": "temperature",
+    "temperature_c": "temperature",
+    "dht11_temp": "temperature",
+    "dht11_temperature": "temperature",
+    "air_temperature": "temperature",
+    "hum": "humidity",
+    "humidity_pct": "humidity",
+    "rh": "humidity",
+    "dht11_humidity": "humidity",
+    "soil": "soil_moisture",
+    "soil_pct": "soil_moisture",
+    "soilmoisture": "soil_moisture",
+    "soil_raw": "soil_moisture_adc",
+    "soil_adc": "soil_moisture_adc",
+    "soil_moisture_raw": "soil_moisture_adc",
+    "mq_2": "mq2",
+    "mq_5": "mq5",
+    "mq_6": "mq6",
+    "distance": "distance_cm",
+    "ultrasonic": "distance_cm",
+    "ultrasonic_cm": "distance_cm",
+    "obstacle_distance": "distance_cm",
+    "battery": "battery_v",
+    "batt_v": "battery_v",
+}
+
+
+def normalize_sensor_key(raw_key: str) -> str | None:
+    """Resolve Backend aliases into canonical sensors; return None if unsupported."""
+    cleaned = raw_key.strip().lower().replace("-", "_").replace(" ", "_")
+    canonical = SENSOR_ALIASES.get(cleaned, cleaned)
+    return canonical if canonical in ALLOWLISTED_SENSORS else None
 
 
 class FarmTelemetryQueryInput(BaseModel):
     farm_id: str = Field(min_length=1, max_length=128)
     plot_id: str | None = Field(default=None, max_length=128)
-    sensor_names: list[str] = Field(min_length=1, max_length=8)
+    sensor_names: list[str] = Field(min_length=1, max_length=9)
     start_time: datetime
     end_time: datetime
     aggregate: Literal[
@@ -40,10 +76,17 @@ class FarmTelemetryQueryInput(BaseModel):
     @field_validator("sensor_names")
     @classmethod
     def _validate_sensors(cls, v: list[str]) -> list[str]:
-        bad = [s for s in v if s not in ALLOWLISTED_SENSORS]
+        normalized: list[str] = []
+        bad: list[str] = []
+        for raw in v:
+            canon = normalize_sensor_key(raw)
+            if canon is None:
+                bad.append(raw)
+            else:
+                normalized.append(canon)
         if bad:
             raise ValueError(f"Unsupported sensors requested: {bad}")
-        return list(dict.fromkeys(v))
+        return list(dict.fromkeys(normalized))
 
 
 class FarmTelemetryQueryOutput(BaseModel):

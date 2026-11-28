@@ -36,7 +36,7 @@ _SEMANTIC_CUE_RE = re.compile(
     flags=re.IGNORECASE,
 )
 _SQL_CUE_RE = re.compile(
-    r"\b(?:average|avg|mean|min|minimum|max|maximum|lowest|highest|peak|trend|value|reading|readings|measurement|moisture|humidity|temperature|rain|rainfall|ph|ec|wetness|lux)\b",
+    r"\b(?:average|avg|mean|min|minimum|max|maximum|lowest|highest|peak|trend|value|reading|readings|measurement|moisture|humidity|temperature|mq2|mq-2|mq5|mq-5|mq6|mq-6|distance|ultrasonic|battery|voltage)\b",
     flags=re.IGNORECASE,
 )
 _COVERAGE_CUE_RE = re.compile(
@@ -127,19 +127,20 @@ def _infer_sensors(message: str) -> list[str]:
     low = message.lower()
     picked: list[str] = []
     mapping = (
-        (("soil moisture", "moisture"), "soil_moisture"),
-        (("air temperature", "temperature", "temp", "heat"), "air_temperature"),
-        (("humidity",), "humidity"),
-        (("rain", "rainfall"), "rainfall_mm"),
-        (("soil ec", "ec", "salinity"), "soil_ec"),
-        (("soil ph", "ph"), "soil_ph"),
-        (("leaf wetness", "wetness"), "leaf_wetness"),
-        (("light", "lux", "sunlight"), "light_lux"),
+        (("soil moisture", "moisture", "soil"), "soil_moisture"),
+        (("soil adc", "soil raw"), "soil_moisture_adc"),
+        (("air temperature", "temperature", "temp", "heat", "dht11"), "temperature"),
+        (("humidity", "rh"), "humidity"),
+        (("mq2", "mq-2", "smoke"), "mq2"),
+        (("mq5", "mq-5", "methane", "natural gas", "biogas"), "mq5"),
+        (("mq6", "mq-6", "lpg", "butane", "propane"), "mq6"),
+        (("distance", "ultrasonic", "obstacle"), "distance_cm"),
+        (("battery", "voltage"), "battery_v"),
     )
     for cues, sensor in mapping:
         if any(c in low for c in cues):
             picked.append(sensor)
-    return picked or ["soil_moisture", "air_temperature", "humidity", "rainfall_mm", "leaf_wetness"]
+    return list(dict.fromkeys(picked)) or ["temperature", "humidity", "soil_moisture", "mq5", "mq6"]
 
 
 def _infer_lookback(message: str, default_hours: int) -> int:

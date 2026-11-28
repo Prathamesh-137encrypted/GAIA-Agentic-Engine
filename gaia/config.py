@@ -9,6 +9,7 @@ from pathlib import Path
 
 from gaia.providers.embedder import DistanceMetric, EmbeddingConfig
 from gaia.providers.farm_data.postgres import PostgresSchemaMapping
+from gaia.providers.text_llm import RoutingMode
 from gaia_vlm.classifier import DEFAULT_CLASSIFIER_PATH
 from gaia_vlm.modeling import BASE_MODEL_ID, DEFAULT_ADAPTER_DIR, FALLBACK_ADAPTER_DIR
 
@@ -116,7 +117,67 @@ class Settings:
     places_api_key: str | None = field(default_factory=lambda: os.getenv("GAIA_PLACES_API_KEY") or os.getenv("GOOGLE_MAPS_API_KEY") or None)
     translation_api_key: str | None = field(default_factory=lambda: os.getenv("GAIA_TRANSLATION_API_KEY") or None)
 
-    # Optional Text LLM configuration for Agent A (Farm Assistant; none -> unavailable)
+    # Optional Text LLM & Fallback Router configuration for Agent A (none -> unavailable)
+    text_llm_routing_mode: RoutingMode = field(
+        default_factory=lambda: (
+            os.getenv("GAIA_TEXT_LLM_ROUTING_MODE", "").strip().lower()
+            or (
+                "none"
+                if os.getenv("GAIA_TEXT_LLM_PROVIDER", "none").strip().lower() in {"", "none", "disabled"}
+                else "primary_only"
+            )
+        )  # type: ignore[return-value]
+    )
+    text_llm_primary_provider: str = field(
+        default_factory=lambda: os.getenv("GAIA_TEXT_LLM_PRIMARY_PROVIDER", "ollama").strip().lower()
+    )
+    text_llm_fallback_provider: str = field(
+        default_factory=lambda: os.getenv("GAIA_TEXT_LLM_FALLBACK_PROVIDER", "gemini").strip().lower()
+    )
+    text_llm_fallback_enabled: bool = field(
+        default_factory=lambda: _env_bool("GAIA_TEXT_LLM_FALLBACK_ENABLED", True)
+    )
+
+    # Local Ollama primary settings
+    text_llm_ollama_base_url: str = field(
+        default_factory=lambda: os.getenv("GAIA_TEXT_LLM_OLLAMA_BASE_URL", "http://127.0.0.1:11434").strip()
+    )
+    text_llm_ollama_model: str = field(
+        default_factory=lambda: os.getenv("GAIA_TEXT_LLM_OLLAMA_MODEL", "qwen3:4b").strip()
+    )
+    text_llm_ollama_timeout_seconds: float = field(
+        default_factory=lambda: max(1.0, _env_float("GAIA_TEXT_LLM_OLLAMA_TIMEOUT_SECONDS", 90.0))
+    )
+    text_llm_ollama_keep_alive: str = field(
+        default_factory=lambda: os.getenv("GAIA_TEXT_LLM_OLLAMA_KEEP_ALIVE", "10m").strip()
+    )
+
+    # Optional local llama.cpp OpenAI-compatible runtime (e.g. local GGUF without extra copy)
+    text_llm_llamacpp_base_url: str = field(
+        default_factory=lambda: os.getenv("GAIA_TEXT_LLM_LLAMACPP_BASE_URL", "http://127.0.0.1:11435/v1").strip()
+    )
+    text_llm_llamacpp_model: str = field(
+        default_factory=lambda: os.getenv(
+            "GAIA_TEXT_LLM_LLAMACPP_MODEL",
+            "Qwen3-VL-4B-Instruct-Q4_K_M.gguf",
+        ).strip()
+    )
+    text_llm_llamacpp_timeout_seconds: float = field(
+        default_factory=lambda: max(1.0, _env_float("GAIA_TEXT_LLM_LLAMACPP_TIMEOUT_SECONDS", 90.0))
+    )
+
+    # Google Gemini API fallback settings
+    text_llm_gemini_model: str = field(
+        default_factory=lambda: os.getenv("GAIA_TEXT_LLM_GEMINI_MODEL", "gemini-3.8-flash").strip()
+    )
+    text_llm_gemini_timeout_seconds: float = field(
+        default_factory=lambda: max(1.0, _env_float("GAIA_TEXT_LLM_GEMINI_TIMEOUT_SECONDS", 45.0))
+    )
+    text_llm_gemini_allow_farm_context: bool = field(
+        default_factory=lambda: _env_bool("GAIA_TEXT_LLM_GEMINI_ALLOW_FARM_CONTEXT", False)
+    )
+
+    # Legacy single-provider keys preserved for compatibility
     text_llm_provider: str = field(default_factory=lambda: os.getenv("GAIA_TEXT_LLM_PROVIDER", "none").strip().lower())
     text_llm_model: str | None = field(default_factory=lambda: os.getenv("GAIA_TEXT_LLM_MODEL") or None)
     text_llm_base_url: str | None = field(default_factory=lambda: os.getenv("GAIA_TEXT_LLM_BASE_URL") or None)

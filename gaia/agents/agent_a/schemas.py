@@ -82,5 +82,10 @@ class AgentAChatResponse(BaseModel):
     execution_trace: list[ToolTraceEntry] = Field(default_factory=list)
     text_generation_status: Literal["applied", "unavailable", "failed"] = "unavailable"
     translation_status: TranslationStatus = "not_requested"
+    llm_provider: str | None = None
+    llm_model: str | None = None
+    fallback_used: bool = False
+    fallback_reason: str | None = None
+    error_code: str | None = None
     warnings: list[str] = Field(default_factory=list)
     timings: dict[str, float] = Field(default_factory=dict)

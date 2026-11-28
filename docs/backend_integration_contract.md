@@ -1,8 +1,8 @@
 # GAIA Backend ↔ GAIA Agentic Engine Integration Contract
 
-**Document Status:** Baseline Ready — Waiting on Backend Schema, Rover Registry & Embedding Specifications
+**Document Status:** Live PostgreSQL 16.15 + pgvector 0.8.6 Connected & Verified (`gaia_agent_reader`); Text LLM & Production Embedder Pending Keys
 
-**Agentic Engine Version:** `3.0.0` (`gaia_vlm.serve`)
+**Agentic Engine Version:** `3.0.0` (`gaia_vlm.serve`, branch `feat/backend-agent-integration`)
 
 **Scope:** Strictly defines the integration boundary between the **GAIA Backend** (application, auth, storage, ingestion, PostgreSQL/pgvector ownership) and the **GAIA Agentic Engine** (`P:\gaia`, stateless inference + tool orchestration + read-only farm retrieval).
 
@@ -30,9 +30,10 @@
 | Method & Path | Auth Required | Purpose |
 | --- | --- | --- |
 | `POST /internal/v1/agent-b/diagnose` | **Yes** (`ServiceCaller`) | Stateless synchronous `Agent B` execution on uploaded image + trusted Backend metadata. |
+| `POST /internal/v1/agent-a/chat` | **Yes** (`ServiceCaller`) | Stateless synchronous `Agent A` farm assistant chat + grounded tool execution. |
 | `GET /health` | No | Lightweight liveness check (`{"status": "ok", "service": "gaia-agentic-engine", "model": "gaia-hybrid-qwen3-vl-2b-convnext"}`). |
-| `GET /readiness` | No | Reports Stage 1 & Stage 2 vision readiness, read-only PostgreSQL telemetry/coverage/semantic readiness, embedder compatibility status, and external provider flags (zero secrets/paths exposed). |
-| `GET /capabilities` | No | Reports `stateless: true`, `agents: ["agent_b"]`, allowlisted tools (`AGENT_B_ALLOWLIST`), crop count (`27`), class count (`169`), languages (`["mr", "hi", "en", "ta", "kn"]`), and supported actions. |
+| `GET /readiness` | No | Reports vision, `text_llm`, granular farm view readiness (`raw_telemetry_configured`, `precomputed_windows_configured`, `lexical_configured`, `semantic_search_ready`), embedder compatibility, and provider flags (`providers["lexical_search"]`, etc.). |
+| `GET /capabilities` | No | Reports `stateless: true`, `agents: ["agent_b", "agent_a"]`, `agent_a_operational`, `agent_b_tools`, `agent_a_tools`, `agent_a_modes`, crop count (`27`), class count (`169`), and languages (`["mr", "hi", "en", "ta", "kn"]`). |
 
 > [!NOTE]
 > Manual browser testing routes (`/`, `/crops`, `/diagnose`, `/v1/chat/completions`) are isolated in optional `gaia_vlm.dev_ui` (`create_dev_app()`) and are **not** mounted on `gaia_vlm.serve`.
@@ -123,65 +124,69 @@ Key top-level sections returned synchronously by `VisualAgronomyAgent.run`:
 ## B. PostgreSQL Integration Contract (`PostgresFarmDataProvider`)
 
 > [!IMPORTANT]
-> **Schema Ownership & Current Placeholder Guardrail:**
+> **Schema Ownership & Aligned Read-Only Views:**
 >
-> All PostgreSQL extensions (`pgvector`, FTS extensions if any), tables, materialized/read views, indexes, and RLS policies are owned exclusively by the GAIA Backend DBA/migrations. The Engine contains **zero DDL** and leaves `PostgresSchemaMapping` **unconfigured by default** (returning `backend_schema_not_configured` until real Backend schema details are mapped).
+> All PostgreSQL extensions (`pgvector`, `pg_trgm`), tables, read-only `agent_*_v` views, indexes, RLS policies, and Alembic migrations are owned exclusively by GAIA Backend (`P:\gaia_backend`). The Engine contains **zero DDL** and leaves `PostgresSchemaMapping` **unconfigured by default** (`backend_schema_not_configured` / `farm_db_not_configured`) until environment mappings are provided.
 >
-> Note: The current `PostgresSchemaMapping` in [postgres.py](file:///P:/gaia/gaia/providers/farm_data/postgres.py) combines raw/windowed telemetry under a single `telemetry_*` block and computes ad-hoc windows via PostgreSQL 14+ `date_bin(...)`. Per the approved integration architecture, once Backend models and aggregation code are provided, `PostgresSchemaMapping` will separate **Raw Telemetry** and **Precomputed Sensor Windows** cleanly so precomputed windows do not require PostgreSQL 14 `date_bin()`.
+> `PostgresFarmDataProvider` ([postgres.py](file:///P:/gaia/gaia/providers/farm_data/postgres.py)) supports all four confirmed Backend views independently: `public.agent_raw_telemetry_v`, `public.agent_sensor_windows_v` (precomputed 15m buckets merged with unclosed raw tail rows without requiring PostgreSQL 14 `date_bin()`), `public.agent_sensor_coverage_v`, and `public.agent_knowledge_chunks_v` (pgvector + `'english'`/`'simple'` FTS + `pg_trgm` RRF hybrid search).
 
-### View 1: Raw Telemetry (`raw sensor readings`)
+### Canonical Rover Sensor Allowlist ([telemetry_query.py](file:///P:/gaia/gaia/tools/farm/telemetry_query.py))
 
-Used when exact point-in-time rover/station readings or fine-grained anomalies are requested.
+Matched strictly to GAIA Backend `app/domain/sensors/registry.py`:
+- Canonical sensors (`ALLOWLISTED_SENSORS`): `temperature`, `humidity`, `soil_moisture`, `soil_moisture_adc`, `mq2`, `mq5`, `mq6`, `distance_cm`, `battery_v`.
+- Supported aliases (`SENSOR_ALIASES`): `air_temperature` / `dht11_temperature` / `dht11_temp` / `temp` / `temperature_c` $\rightarrow$ `temperature`; `hum` / `humidity_pct` / `rh` / `dht11_humidity` $\rightarrow$ `humidity`; `soil` / `soil_pct` / `soilmoisture` $\rightarrow$ `soil_moisture`; `soil_raw` / `soil_adc` / `soil_moisture_raw` $\rightarrow$ `soil_moisture_adc`; `mq_2` / `mq-2` $\rightarrow$ `mq2`; `mq_5` / `mq-5` $\rightarrow$ `mq5`; `mq_6` / `mq-6` $\rightarrow$ `mq6`; `distance` / `ultrasonic` / `ultrasonic_cm` / `obstacle_distance` $\rightarrow$ `distance_cm`; `battery` / `batt_v` $\rightarrow$ `battery_v`.
 
-| Logical Field | Expected SQL Type | Engine Requirement Status | Backend Confirmation Needed |
+### View 1: Raw Telemetry (`public.agent_raw_telemetry_v`)
+
+| Backend Column | Engine Mapping Key | Type | Notes |
 | --- | --- | --- | --- |
-| Farm identifier | `TEXT` / `VARCHAR` / `UUID` | **Required** for tenant isolation | Confirm exact column name & scalar type matching `trusted_context.farm_id` |
-| Plot identifier | `TEXT` / `VARCHAR` / `UUID` | Optional / Strongly Recommended | Confirm exact column name & nullability when rover readings span plot/farm |
-| Device / Rover identifier | `TEXT` / `VARCHAR` / `UUID` | Optional | Confirm exact column name & mapping to `trusted_context.device_id` |
-| Canonical sensor name | `TEXT` / `VARCHAR` | **Required** | **Must confirm** exact Backend ingestion registry names (including **MQ-5**, **MQ-6**, **DHT11 temperature/humidity**, **ultrasonic** telemetry) so `ALLOWLISTED_SENSORS` is derived rather than guessed |
-| Reading timestamp | `TIMESTAMPTZ` | **Required** | Confirm timezone normalization (UTC vs `Asia/Kolkata`) and column name |
-| Calibrated numeric value | `DOUBLE PRECISION` / `NUMERIC` | **Required** | Confirm calibration semantics (calibrated vs raw ADC/PPM/cm) and handling of missing `NULL` rows |
-| Measurement unit | `TEXT` / `VARCHAR` | Optional | Confirm exact unit strings per sensor (`%`, `°C`, `ppm`, `cm`, etc.) |
-| Quality / validity flag | `TEXT` / `VARCHAR` | Optional (Recommended) | Confirm exact Backend status literals (currently Engine treats `'ok'` as valid numeric and preserves non-`'ok'` as `NULL`/missing) |
+| `farm_id` | `telemetry_farm_col` (**req**) | `VARCHAR` | Tenant scope enforced in `WHERE` + RLS GUC |
+| `plot_id` | `telemetry_plot_col` | `VARCHAR` | Optional plot scope |
+| `device_id` | `telemetry_device_col` | `VARCHAR` | Device / rover internal ID |
+| `sensor_name` | `telemetry_sensor_col` (**req**) | `VARCHAR` | Canonical sensor name from 9-sensor registry |
+| `recorded_at` | `telemetry_time_col` (**req**) | `TIMESTAMPTZ` | Normalized UTC reading timestamp |
+| `value` | `telemetry_value_col` (**req**) | `DOUBLE PRECISION` | Calibrated reading value (`NULL` on non-`'ok'`/`disabled` preserved honestly) |
+| `unit` | `telemetry_unit_col` | `VARCHAR` | Unit (`°C`, `%`, `ppm`, `cm`, `V`, `adc`) |
+| `quality_status` | `telemetry_quality_col` | `VARCHAR` | Quality literal (`'ok'` treated as valid numeric) |
+| `calibration_version` | `telemetry_calibration_col` | `VARCHAR` | Optional calibration metadata |
+| `calibration_metadata` | `telemetry_metadata_col` | `JSONB` | Optional per-reading calibration JSON |
 
-### View 2: Precomputed Sensor Windows (`precomputed aggregates`)
+### View 2: Precomputed Sensor Windows (`public.agent_sensor_windows_v`)
 
-Used for historical baselines, trend analysis, and fast multi-day context without forcing `date_bin()` on raw tables.
+Used directly for `summary`, `avg`/`mean`, `min`, `max`, `stddev`, `first`, `last`, and `count` queries without requiring PostgreSQL 14 `date_bin(...)`; any unclosed tail after the latest closed bucket is merged from `agent_raw_telemetry_v`.
 
-| Logical Field | Expected SQL Type | Engine Requirement Status | Backend Confirmation Needed |
+| Backend Column | Engine Mapping Key | Type | Notes |
 | --- | --- | --- | --- |
-| Farm / Plot / Device IDs | `TEXT` / `VARCHAR` / `UUID` | **Required** (`farm_id`) | Confirm exact column names matching Backend window aggregation tables/views |
-| Canonical sensor name | `TEXT` / `VARCHAR` | **Required** | Confirm matches Backend registry (including rover MQ-5/MQ-6/DHT11/ultrasonic windows) |
-| Window start / end (or window duration) | `TIMESTAMPTZ` + interval/granularity | **Required** | Confirm exact Backend window bucket size(s) (e.g., 15m, 1h, daily) and column names so Engine does not require PostgreSQL 14 `date_bin()` |
-| Aggregate stats (`mean`/`avg`, `min`, `max`, `stddev`, `first`, `last`) | `DOUBLE PRECISION` / `NUMERIC` | **Required** (`mean`/`min`/`max`; others optional) | Confirm exact columns materialized by Backend aggregation jobs and nullable behavior on empty/offline windows |
-| Valid sample count & missing/expected counts | `INTEGER` / `BIGINT` | **Required** (`reading_count` or equivalent) | Confirm exact names so missing windows are never coalesced to `0.0` numeric averages |
-| Unit & window quality / completeness status | `TEXT` / `DOUBLE PRECISION` | Optional / Recommended | Confirm quality/completeness semantics produced by Backend aggregator |
+| `farm_id`, `plot_id`, `device_id` | `windows_farm_col` (**req**), `windows_plot_col`, `windows_device_col` | `VARCHAR` | Tenant & device scoping |
+| `sensor_name` | `windows_sensor_col` (**req**) | `VARCHAR` | Canonical sensor key |
+| `window_start`, `window_end` | `windows_start_col` (**req**), `windows_end_col` (**req**) | `TIMESTAMPTZ` | Precomputed 15-minute bucket bounds |
+| `count` | `windows_count_col` (**req**) | `INTEGER` | Valid sample count (`0` for missing/offline windows) |
+| `avg_value`, `min_value`, `max_value`, `std_value`, `first_value`, `last_value` | `windows_avg_col` (**req**), `windows_min_col`, `windows_max_col`, `windows_std_col`, `windows_first_col`, `windows_last_col` | `DOUBLE PRECISION` | Exact nullable aggregates (`NULL` never coalesced to `0.0`) |
+| `min_ts`, `max_ts`, `unit`, `quality_status`, `coverage_metadata` | `windows_min_ts_col`, `windows_max_ts_col`, `windows_unit_col`, `windows_quality_col`, `windows_metadata_col` | `TIMESTAMPTZ` / `VARCHAR` / `JSONB` | Partial collection / disabled minute metadata preserved |
 
-### View 3: Sensor & Device Coverage (`coverage_view`, currently supported in [postgres.py](file:///P:/gaia/gaia/providers/farm_data/postgres.py))
+### View 3: Sensor & Device Coverage (`public.agent_sensor_coverage_v`)
 
-Independently checked via `is_coverage_ready()` (`coverage_view`, `coverage_farm_col`, `coverage_status_col` required).
+Independently checked via `is_coverage_configured()` (`coverage_view`, `coverage_farm_col`, `coverage_status_col` required). Backend emits normalized statuses (`recorded`, `off`, `no_reading`, `offline`, `invalid`, `unknown` alongside raw status).
 
-| Logical Field | Current Engine Mapping Key | Expected Type | Confirmation Needed |
+| Backend Column | Engine Mapping Key | Expected Type | Notes |
 | --- | --- | --- | --- |
-| View/table name | `coverage_view` | SQL identifier | Confirm Backend device/sensor health view or table name |
-| Farm / Plot / Device IDs | `coverage_farm_col` (**req**), `coverage_plot_col`, `coverage_device_col` | `TEXT` / `UUID` | Confirm column names |
-| Sensor & Status | `coverage_sensor_col`, `coverage_status_col` (**req**) | `TEXT` | Confirm canonical health literals (currently expects `'ok'`, `'offline'`, `'disabled'`, `'no_reading'`) |
-| Diagnostics metadata | `coverage_last_seen_col`, `coverage_completeness_col`, `coverage_missing_count_col`, `coverage_disabled_col`, `coverage_time_col` | `TIMESTAMPTZ` / `FLOAT` / `INT` / `BOOL` | Confirm which optional columns exist in Backend schema |
+| `public.agent_sensor_coverage_v` | `coverage_view` (**req**) | SQL view | Read-only coverage view |
+| `farm_id`, `plot_id`, `device_id` | `coverage_farm_col` (**req**), `coverage_plot_col`, `coverage_device_col` | `VARCHAR` | Scoping |
+| `sensor_name`, `status`, `raw_status` | `coverage_sensor_col`, `coverage_status_col` (**req**), `coverage_raw_status_col` | `VARCHAR` | Normalized + Backend raw status (`recorded`/`off`/`no_reading`/...) |
+| `last_seen_at`, `completeness_pct`, `missing_count`, `disabled`, `disabled_count`, `offline_windows`, `window_time` | `coverage_last_seen_col`, `coverage_completeness_col`, `coverage_missing_count_col`, `coverage_disabled_col`, `coverage_disabled_count_col`, `coverage_offline_windows_col`, `coverage_time_col` | `TIMESTAMPTZ` / `FLOAT` / `INT` / `BOOL` | Preserves disabled vs offline distinctions honestly |
 
-### View 4: Knowledge Chunks with pgvector + Lexical Support (`knowledge_view`)
+### View 4: Knowledge Chunks with pgvector + Multilingual FTS (`public.agent_knowledge_chunks_v`)
 
-Independently checked via `is_semantic_ready()` (`knowledge_view`, `knowledge_id_col`, `knowledge_farm_col`, `knowledge_content_col`, `knowledge_embedding_col` required).
+Independently checked via `is_lexical_configured()` (view + `id` + `farm_id` + `content`) and `is_semantic_configured()` (plus `knowledge_embedding_col`); runtime readiness requires BOTH `semantic_configured` AND compatible query `embedder` to report `semantic_search_ready=true`.
 
-| Logical Field | Current Engine Mapping Key | Expected Type | Confirmation Needed |
+| Backend Column | Engine Mapping Key | Expected Type | Notes |
 | --- | --- | --- | --- |
-| View/table & ID | `knowledge_view`, `knowledge_id_col` (**req**) | SQL ident, `TEXT`/`UUID` | Confirm exact Backend knowledge store table/view & primary key |
-| Farm / Plot scope | `knowledge_farm_col` (**req**), `knowledge_plot_col` | `TEXT` / `UUID` | Confirm tenant scoping columns (or nullable farm-wide/plot-wide conventions) |
-| Source type & title | `knowledge_source_type_col`, `knowledge_title_col` | `TEXT` | **Confirm exact `source_type` values** (currently `FarmContextTool` maps strings containing `"digest"`, `"summary"`, `"history"`, `"observation"` into `historical_summaries` and others into `knowledge_chunks`) |
-| Chunk text & timestamp | `knowledge_content_col` (**req**), `knowledge_time_col` | `TEXT`, `TIMESTAMPTZ` | Confirm exact text & timestamp columns |
-| pgvector embedding | `knowledge_embedding_col` (**req**) | `vector(N)` | Confirm column name & dimension `N` (provisioned by DBA) |
-| Model & version provenance | `knowledge_embedding_model_col`, `knowledge_embedding_version_col` | `TEXT` | Confirm whether Backend tracks per-row embedding model/version columns for safe query filtering |
-| Extra metadata JSON | `knowledge_metadata_col` | `JSONB` / `JSON` | Confirm JSON metadata structure if present |
-| **Multilingual Lexical / FTS** | *(To be mapped post-Backend spec)* | `TSVECTOR` / indexed `TEXT` | **Must confirm** Backend full-text / trigram columns, indexing, and language tokenization supporting `mr`, `hi`, `en`, `ta`, `kn` (Engine will **not** assume English-only `to_tsvector('english', ...)`) |
+| `public.agent_knowledge_chunks_v` | `knowledge_view` (**req**) | SQL view | Knowledge store view |
+| `id`, `farm_id`, `plot_id` | `knowledge_id_col` (**req**), `knowledge_farm_col` (**req**), `knowledge_plot_col` | `VARCHAR` | Primary key & tenant scope |
+| `source_type`, `source_id`, `title`, `content`, `language` | `knowledge_source_type_col`, `knowledge_source_id_col`, `knowledge_title_col`, `knowledge_content_col` (**req**), `knowledge_language_col` | `VARCHAR` / `TEXT` | `FarmContextTool` maps `sensor_*`, `diagnosis`, `agent_finding` to `historical_summaries` and `farm_note`/`document` to `knowledge_chunks` |
+| `embedding`, `embedding_model`, `embedding_version`, `embedding_dimensions` | `knowledge_embedding_col` (**req for vector**), `knowledge_embedding_model_col`, `knowledge_embedding_version_col`, `knowledge_embedding_dimensions_col` | `vector` / `TEXT` / `INT` | Filtered on `embedding_model` & `embedding_version` for index safety |
+| `time_start`, `time_end`, `metadata` | `knowledge_time_col`, `knowledge_time_end_col`, `knowledge_metadata_col` | `TIMESTAMPTZ` / `JSONB` | Used for diagnosis time-window extraction |
+| **Multilingual Lexical / FTS** | Uses `knowledge_content_col`, `knowledge_title_col`, `knowledge_language_col` | FTS + `pg_trgm` | Uses `to_tsvector('english', ...)` for `"en"` (`stemmer_available=true`) and `to_tsvector('simple', ...)` + `pg_trgm` `%` similarity for `"mr"`, `"hi"`, `"ta"`, `"kn"` (`stemmer_available=false` warning attached; never uses `'english'` stemmer for Indic text). Fused with pgvector via RRF (`RRF_K = 60`). |
 
 ---
 
@@ -223,7 +228,8 @@ All four farm tools enforce tenant authorization (`check_farm_scope` verifying `
    - Database exception strings scrub embedded `postgresql://user:pass@...` URLs before returning `ToolResult` messages or traces.
 2. **Farm & Plot Scoping + RLS**:
    - Client requests never talk directly to the Engine. Only Backend-verified `TrustedBackendContext` (`farm_authorized=True` + non-empty `farm_id`) unlocks `authorized_farm_id` / `authorized_plot_id` / `registered_farm_location`.
-   - When `GAIA_FARM_DB_ENABLE_RLS=true`, `PostgresFarmDataProvider` sets transaction-local session context (`SELECT set_config('app.current_farm_id', :farm_id, true)` and `app.current_plot_id`) **and** binds explicit `WHERE` predicates (`:farm_id`, `:plot_id`) on every query. RLS policy GUC names and `BYPASSRLS` restrictions must be verified against Backend DDL (`NOBYPASSRLS` + `FORCE ROW LEVEL SECURITY` on tenant tables/views).
+   - Backend views run under owner (`gaia_backend`) permissions without `security_invoker`; `gaia_agent_reader` has `SELECT` exclusively on the four `agent_*_v` views (`NOSUPERUSER`, `NOINHERIT`, `NOBYPASSRLS`, `default_transaction_read_only = on`, `statement_timeout = 5000ms`), and direct queries against underlying tables fail with `InsufficientPrivilege`.
+   - When `GAIA_FARM_DB_ENABLE_RLS=true`, `PostgresFarmDataProvider` sets transaction-local session context (`SELECT set_config('app.current_farm_id', :farm_id, true)` and `app.current_plot_id`) **and** binds explicit `WHERE` predicates (`:farm_id`, `:plot_id`). Note that a GUC session variable is settable by any caller holding `gaia_agent_reader` credentials and is therefore a scoping filter rather than an independent cryptographic boundary.
 3. **Service-to-Service Auth & Network Boundary**:
    - `GAIA_SERVICE_AUTH_TOKEN` is mandatory (fail-closed `503` if unset).
    - Deploy Engine (`uvicorn gaia_vlm.serve:app`) on localhost or a private VPC/internal cluster network reachable **only** from the GAIA Backend API service (not directly from mobile/browser clients), with TLS/mTLS at the service mesh or reverse proxy layer.
@@ -283,6 +289,28 @@ GAIA_PG_TELEMETRY_TIME_COL=
 GAIA_PG_TELEMETRY_VALUE_COL=
 GAIA_PG_TELEMETRY_UNIT_COL=
 GAIA_PG_TELEMETRY_QUALITY_COL=
+GAIA_PG_TELEMETRY_CALIBRATION_COL=
+GAIA_PG_TELEMETRY_METADATA_COL=
+
+GAIA_PG_WINDOWS_VIEW=
+GAIA_PG_WINDOWS_FARM_COL=
+GAIA_PG_WINDOWS_PLOT_COL=
+GAIA_PG_WINDOWS_DEVICE_COL=
+GAIA_PG_WINDOWS_SENSOR_COL=
+GAIA_PG_WINDOWS_START_COL=
+GAIA_PG_WINDOWS_END_COL=
+GAIA_PG_WINDOWS_COUNT_COL=
+GAIA_PG_WINDOWS_MIN_COL=
+GAIA_PG_WINDOWS_MAX_COL=
+GAIA_PG_WINDOWS_AVG_COL=
+GAIA_PG_WINDOWS_STD_COL=
+GAIA_PG_WINDOWS_FIRST_COL=
+GAIA_PG_WINDOWS_LAST_COL=
+GAIA_PG_WINDOWS_MIN_TS_COL=
+GAIA_PG_WINDOWS_MAX_TS_COL=
+GAIA_PG_WINDOWS_UNIT_COL=
+GAIA_PG_WINDOWS_QUALITY_COL=
+GAIA_PG_WINDOWS_METADATA_COL=
 
 GAIA_PG_COVERAGE_VIEW=
 GAIA_PG_COVERAGE_FARM_COL=
@@ -290,10 +318,13 @@ GAIA_PG_COVERAGE_PLOT_COL=
 GAIA_PG_COVERAGE_DEVICE_COL=
 GAIA_PG_COVERAGE_SENSOR_COL=
 GAIA_PG_COVERAGE_STATUS_COL=
+GAIA_PG_COVERAGE_RAW_STATUS_COL=
 GAIA_PG_COVERAGE_LAST_SEEN_COL=
 GAIA_PG_COVERAGE_COMPLETENESS_COL=
 GAIA_PG_COVERAGE_MISSING_COUNT_COL=
 GAIA_PG_COVERAGE_DISABLED_COL=
+GAIA_PG_COVERAGE_DISABLED_COUNT_COL=
+GAIA_PG_COVERAGE_OFFLINE_WINDOWS_COL=
 GAIA_PG_COVERAGE_TIME_COL=
 
 GAIA_PG_KNOWLEDGE_VIEW=
@@ -301,13 +332,34 @@ GAIA_PG_KNOWLEDGE_ID_COL=
 GAIA_PG_KNOWLEDGE_FARM_COL=
 GAIA_PG_KNOWLEDGE_PLOT_COL=
 GAIA_PG_KNOWLEDGE_SOURCE_TYPE_COL=
+GAIA_PG_KNOWLEDGE_SOURCE_ID_COL=
 GAIA_PG_KNOWLEDGE_TITLE_COL=
 GAIA_PG_KNOWLEDGE_CONTENT_COL=
+GAIA_PG_KNOWLEDGE_LANGUAGE_COL=
 GAIA_PG_KNOWLEDGE_EMBEDDING_COL=
 GAIA_PG_KNOWLEDGE_EMBEDDING_MODEL_COL=
 GAIA_PG_KNOWLEDGE_EMBEDDING_VERSION_COL=
+GAIA_PG_KNOWLEDGE_EMBEDDING_DIMENSIONS_COL=
 GAIA_PG_KNOWLEDGE_TIME_COL=
+GAIA_PG_KNOWLEDGE_TIME_END_COL=
 GAIA_PG_KNOWLEDGE_METADATA_COL=
+
+# --- Agent A Text LLM Routing (Local Primary + Gemini Automatic Fallback) ---
+GAIA_TEXT_LLM_ROUTING_MODE=primary_with_fallback
+GAIA_TEXT_LLM_PRIMARY_PROVIDER=ollama
+GAIA_TEXT_LLM_FALLBACK_PROVIDER=gemini
+GAIA_TEXT_LLM_FALLBACK_ENABLED=true
+GAIA_TEXT_LLM_OLLAMA_BASE_URL=http://127.0.0.1:11434
+GAIA_TEXT_LLM_OLLAMA_MODEL=qwen3:4b
+GAIA_TEXT_LLM_OLLAMA_TIMEOUT_SECONDS=90
+GAIA_TEXT_LLM_OLLAMA_KEEP_ALIVE=10m
+GAIA_TEXT_LLM_LLAMACPP_BASE_URL=http://127.0.0.1:11435/v1
+GAIA_TEXT_LLM_LLAMACPP_MODEL=Qwen3-VL-4B-Instruct-Q4_K_M.gguf
+GAIA_TEXT_LLM_LLAMACPP_TIMEOUT_SECONDS=90
+GEMINI_API_KEY=
+GAIA_TEXT_LLM_GEMINI_MODEL=gemini-3.8-flash
+GAIA_TEXT_LLM_GEMINI_TIMEOUT_SECONDS=45
+GAIA_TEXT_LLM_GEMINI_ALLOW_FARM_CONTEXT=false
 
 # --- Query Embedding Compatibility (Must Match Backend Ingestion Exactly) ---
 GAIA_EMBEDDING_MODEL=
@@ -318,8 +370,7 @@ GAIA_EMBEDDING_NORMALIZE_L2=true
 GAIA_EMBEDDING_QUERY_PREFIX=
 GAIA_EMBEDDING_LOWERCASE=false
 
-# --- Optional External Tool Credentials (Omit to report 'unavailable') ---
-GEMINI_API_KEY=
+# --- Optional External Vision/Search Tool Credentials (Omit to report 'unavailable') ---
 GAIA_GEMINI_MODEL=gemini-2.5-flash
 GAIA_WEB_SEARCH_API_KEY=
 GAIA_WEATHER_API_KEY=
@@ -329,26 +380,26 @@ GAIA_TRANSLATION_API_KEY=
 
 ---
 
-## 4. End-to-End Integration Testing Protocol (Post-Backend Delivery)
-
-Once the Backend DDL, ingestion pipeline, and embedding specification are provided and mapped, run integration validation in the following staged sequence against a **staging PostgreSQL + pgvector database**:
+## 4. End-to-End Integration Testing Protocol
 
 1. **Rover Telemetry Ingestion (Backend)**:
-   - Ingest sample telemetry batches from rover sensors (including MQ-5, MQ-6, DHT11 temperature/humidity, ultrasonic distance, and intentional `offline`/null windows) into Backend PostgreSQL.
+   - Ingest sample telemetry batches from rover sensors (`temperature`, `humidity`, `soil_moisture`, `soil_moisture_adc`, `mq2`, `mq5`, `mq6`, `distance_cm`, `battery_v`, and intentional `offline`/`disabled` windows) into Backend PostgreSQL.
    - Verify Backend stores calibrated values, exact units, quality statuses, and UTC timestamps under `farm_id` / `plot_id` / `device_id`.
 2. **Raw Readings & Precomputed Sensor Windows Storage (Backend)**:
-   - Trigger Backend window aggregation jobs (e.g., 15m/1h/daily windows) and confirm precomputed aggregate rows preserve `NULL` averages and non-zero missing counts for offline intervals rather than fabricating zeros.
+   - Run `AggregationService` (15m/daily rollups) and confirm `agent_sensor_windows_v` preserves `NULL` averages and non-zero missing/disabled counts for offline/disabled intervals rather than fabricating zeros.
 3. **Knowledge Chunk & pgvector Embedding Generation (Backend)**:
-   - Ingest multilingual knowledge chunks (farmer logs, scouting observations, digests across `en`/`mr`/`hi`/`ta`/`kn`) using the exact production embedding model, version, dimension, and normalization settings, verifying `embedding_model` and `embedding_version` metadata match.
-4. **Agent B SQL Retrieval Verification (`FarmTelemetryQueryTool` & `FarmCoverageTool`)**:
-   - Run `GAIA_RUN_PG_INTEGRATION=1 GAIA_FARM_DATABASE_URL="..." pytest -m integration -k postgres`.
-   - Execute `FarmTelemetryQueryTool` & `FarmCoverageTool` against the staging read-only role and verify: (a) read-only enforcement rejects any write attempt, (b) RLS blocks cross-farm queries for a different `farm_id`, and (c) returned values, units, and `offline`/`no_reading` counts match Backend tables identically.
-5. **Agent B Semantic / Hybrid Retrieval Verification (`FarmSemanticSearchTool`)**:
-   - Wire `QueryEmbedderProtocol` + matching `GAIA_EMBEDDING_*` settings, verify compatible queries return tenant-scoped top-$k$ chunks + citations, and confirm intentionally mismatched `GAIA_EMBEDDING_VERSION` or dimension fails safely with `embedding_model_mismatch`.
+   - Ingest multilingual knowledge chunks (`en`/`mr`/`hi`/`ta`/`kn`) using identical `GAIA_EMBEDDING_*` configuration across Backend and Engine, verifying `embedding_model`, `embedding_version`, and `embedding_dimensions` match `agent_knowledge_chunks_v`.
+4. **Agent A & Agent B SQL Retrieval Verification (`FarmTelemetryQueryTool` & `FarmCoverageTool`)**:
+   - Run `GAIA_RUN_PG_INTEGRATION=1 GAIA_FARM_DATABASE_URL="..." P:\gaia\venv\Scripts\python.exe -m pytest -m integration -k postgres`.
+   - Execute `FarmTelemetryQueryTool` & `FarmCoverageTool` against the `gaia_agent_reader` read-only role and verify: (a) read-only enforcement rejects writes, (b) `app.current_farm_id` RLS scoping filters cross-farm queries, and (c) returned values, units, and `offline`/`disabled`/`no_reading` counts match Backend tables identically.
+5. **Hybrid Semantic / Lexical Retrieval Verification (`FarmSemanticSearchTool`)**:
+   - Wire `QueryEmbedderProtocol` + matching `GAIA_EMBEDDING_*` settings, verify compatible queries fuse pgvector + `'english'`/`'simple'` FTS + `pg_trgm` RRF results, and confirm mismatched `GAIA_EMBEDDING_VERSION` or dimension fails safely with `embedding_model_mismatch`.
 6. **Combined `FarmContextTool` Retrieval Verification**:
-   - Verify parallel execution merges SQL `sensor_observations`, `coverage_and_quality`, `historical_summaries`, and `knowledge_chunks`, and verify that disabling vector config leaves SQL telemetry operational with an explicit warning.
+   - Verify parallel execution merges SQL `sensor_observations`, `coverage_and_quality`, `historical_summaries`, and `knowledge_chunks`, and verify that disabling vector config leaves SQL telemetry operational with an explicit `embedding_model_not_configured` warning.
 7. **Live Image Diagnosis + Live Farm Context Verification**:
    - Enable `GAIA_RUN_INTEGRATION=1` (real ConvNeXt + Qwen3-VL GPU checkpoints) alongside live staging PostgreSQL (`PostgresFarmDataProvider`) and verify `VisualAgronomyAgent.run` combines real leaf diagnosis (`samples/Cotton___Bacterial_Blight.jpg`) with real staging `farm_context`.
-8. **End-to-End `POST /internal/v1/agent-b/diagnose` ↔ Backend Persistence Round-Trip**:
-   - Have the GAIA Backend post multipart `image` + signed `InternalDiagnosisMetadata` (`Authorization: Bearer ...`) to `POST /internal/v1/agent-b/diagnose`.
-   - Confirm Engine returns HTTP `200` `AgentBExecutionResponse`, creates zero persistent image files on Engine disk, keeps `canonical_diagnosis` unmutated relative to localized `overview`, and Backend persists the returned canonical diagnosis, traces, and sources into Backend history storage.
+8. **Cross-App Gateway Round-Trip (`Agent A` & `Agent B`)**:
+   - Automated in-process cross-app wire scenarios in [test_cross_app_e2e_scenarios.py](file:///P:/gaia/tests/test_cross_app_e2e_scenarios.py) verify `POST /api/v1/assistant/chat` $\rightarrow$ `POST /internal/v1/agent-a/chat` (session/message persistence, exact SQL measurements, unavailable TextLLM) and `POST /api/v1/diagnoses` $\rightarrow$ `AgentWorkerTask` $\rightarrow$ `POST /internal/v1/agent-b/diagnose` (`Cotton___Bacterial_Blight.jpg`, `canonical_diagnosis` immutability, synthetic dev `farm_context`). Against live hosts, repeat over real PostgreSQL (`pgvector` + `pg_trgm`), configured `GAIA_TEXT_LLM_*`, and live `uvicorn` processes on ports `8000` and `8010`.
+9. **Agent A LLM Provider Routing, Fallback & Policy Verification ([agent_a_llm_architecture.md](file:///P:/gaia/docs/agent_a_llm_architecture.md))**:
+   - Mocked unit & router suite: `P:\gaia\venv\Scripts\python.exe -m pytest tests/test_llm_router_and_providers.py -v` verifies `TextLLMProvider` normalization, Ollama/OpenAI-compatible/Gemini request translation, `<think>` redaction, single-pass tool-calling loop, mid-loop failover without duplicate tool execution, and `GAIA_TEXT_LLM_GEMINI_ALLOW_FARM_CONTEXT=false` blocking.
+   - Live Qwen 3 4B + Ollama + seeded PostgreSQL integration check: `GAIA_RUN_LLM_INTEGRATION=1 GAIA_FARM_DATABASE_URL="..." P:\gaia\venv\Scripts\python.exe -m pytest tests/test_integration_llm_qwen_gemini.py -v -rs`.
