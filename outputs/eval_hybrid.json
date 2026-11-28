@@ -1,0 +1,3380 @@
+{
+  "blur_gate_check": {
+    "raw_observations": {
+      "leaf_shape": "unresolvable due to poor image quality",
+      "lesion_color": "cannot determine reliably",
+      "lesion_texture_and_elevation": "cannot determine reliably",
+      "pattern_location": "unresolvable"
+    },
+    "plant": "Blackgram (Urad)",
+    "health_status": "uncertain",
+    "condition": "Uncertain - Poor Image Quality",
+    "possible_diagnosis": "Cannot reliably diagnose (blurry or out of focus). Please retake the photo.",
+    "issue_categories": [],
+    "visible_evidence": [
+      "Image quality check flagged: blurry or out of focus."
+    ],
+    "assumptions": [
+      "Poor image sharpness or exposure prevents trustworthy visual diagnosis."
+    ],
+    "differential": [
+      "Insect / Pest Damage",
+      "Cercospora Leaf Spot"
+    ],
+    "image_quality": "poor",
+    "is_confused": false,
+    "confidence": 0.331,
+    "confidence_caveat": "Calibrated rough indicator only; photo retake required.",
+    "top_candidates": [
+      {
+        "class_id": "Blackgram___Insect_Damage",
+        "plant": "Blackgram (Urad)",
+        "condition": "Insect / Pest Damage",
+        "health_status": "unhealthy",
+        "probability": 0.331
+      },
+      {
+        "class_id": "Blackgram___Cercospora_Leaf_Spot",
+        "plant": "Blackgram (Urad)",
+        "condition": "Cercospora Leaf Spot",
+        "health_status": "unhealthy",
+        "probability": 0.2515
+      },
+      {
+        "class_id": "Blackgram___Yellow_Mosaic",
+        "plant": "Blackgram (Urad)",
+        "condition": "Yellow Mosaic Virus",
+        "health_status": "unhealthy",
+        "probability": 0.1545
+      }
+    ],
+    "uncertainty_reason": "Image quality failed pre-check (blurry or out of focus).",
+    "recommended_capture": [
+      "Hold the camera steady 15\u201325 cm away from a single leaf, tap to focus on the spots, and avoid motion blur.",
+      "Take a sharp close-up (10\u201315 cm away) of 1\u20132 individual lesions at a slight 30\u00b0 side angle to distinguish flat/concentric rings from raised warts or corky scabs."
+    ],
+    "quality_metrics": {
+      "image_quality": "poor",
+      "is_acceptable": false,
+      "blur_score": 1.4,
+      "brightness": 231.4,
+      "contrast": 55.3,
+      "issues": [
+        "blurry or out of focus"
+      ],
+      "tips": [
+        "Hold the camera steady 15\u201325 cm away from a single leaf, tap to focus on the spots, and avoid motion blur."
+      ]
+    }
+  },
+  "blind": {
+    "use_crop_hint": false,
+    "num_samples": 169,
+    "elapsed_sec": 1362.7,
+    "valid_json_rate": 1.0,
+    "vlm_valid_json_rate": 0.9704,
+    "vlm_raw_observations_first_rate": 0.9704,
+    "vlm_disease_accuracy": 0.8994,
+    "plant_accuracy": 1.0,
+    "health_accuracy": 0.9941,
+    "disease_top1_accuracy": 0.9527,
+    "disease_top2_coverage": 0.9822,
+    "joint_exact_accuracy": 0.9527,
+    "confident_coverage": 0.8935,
+    "selective_disease_accuracy": 0.9868,
+    "uncertain_rate": 0.1065,
+    "confused_rate": 0.0414,
+    "per_crop": {
+      "Banana": {
+        "total": 3,
+        "disease_ok": 3,
+        "confident": 3,
+        "confident_ok": 3
+      },
+      "Bell Pepper": {
+        "total": 2,
+        "disease_ok": 2,
+        "confident": 2,
+        "confident_ok": 2
+      },
+      "Blackgram (Urad)": {
+        "total": 7,
+        "disease_ok": 7,
+        "confident": 5,
+        "confident_ok": 5
+      },
+      "Cauliflower": {
+        "total": 3,
+        "disease_ok": 3,
+        "confident": 2,
+        "confident_ok": 2
+      },
+      "Chilli": {
+        "total": 6,
+        "disease_ok": 6,
+        "confident": 6,
+        "confident_ok": 6
+      },
+      "Citrus (Orange/Mosambi)": {
+        "total": 6,
+        "disease_ok": 6,
+        "confident": 6,
+        "confident_ok": 6
+      },
+      "Corn (Maize)": {
+        "total": 4,
+        "disease_ok": 4,
+        "confident": 4,
+        "confident_ok": 4
+      },
+      "Cotton": {
+        "total": 10,
+        "disease_ok": 10,
+        "confident": 10,
+        "confident_ok": 10
+      },
+      "Cowpea (Chavli)": {
+        "total": 6,
+        "disease_ok": 6,
+        "confident": 5,
+        "confident_ok": 5
+      },
+      "Eggplant (Brinjal)": {
+        "total": 8,
+        "disease_ok": 8,
+        "confident": 8,
+        "confident_ok": 8
+      },
+      "Finger Millet (Ragi)": {
+        "total": 7,
+        "disease_ok": 7,
+        "confident": 6,
+        "confident_ok": 6
+      },
+      "Grape": {
+        "total": 7,
+        "disease_ok": 7,
+        "confident": 7,
+        "confident_ok": 7
+      },
+      "Groundnut (Peanut)": {
+        "total": 6,
+        "disease_ok": 6,
+        "confident": 6,
+        "confident_ok": 6
+      },
+      "Guava": {
+        "total": 5,
+        "disease_ok": 5,
+        "confident": 5,
+        "confident_ok": 5
+      },
+      "Mango": {
+        "total": 8,
+        "disease_ok": 8,
+        "confident": 8,
+        "confident_ok": 8
+      },
+      "Okra (Bhindi)": {
+        "total": 6,
+        "disease_ok": 6,
+        "confident": 5,
+        "confident_ok": 5
+      },
+      "Onion": {
+        "total": 4,
+        "disease_ok": 4,
+        "confident": 3,
+        "confident_ok": 3
+      },
+      "Papaya": {
+        "total": 8,
+        "disease_ok": 8,
+        "confident": 8,
+        "confident_ok": 8
+      },
+      "Pigeon Pea (Tur)": {
+        "total": 4,
+        "disease_ok": 3,
+        "confident": 3,
+        "confident_ok": 3
+      },
+      "Pomegranate": {
+        "total": 7,
+        "disease_ok": 7,
+        "confident": 7,
+        "confident_ok": 7
+      },
+      "Potato": {
+        "total": 8,
+        "disease_ok": 8,
+        "confident": 8,
+        "confident_ok": 8
+      },
+      "Rice": {
+        "total": 10,
+        "disease_ok": 7,
+        "confident": 6,
+        "confident_ok": 5
+      },
+      "Soybean": {
+        "total": 5,
+        "disease_ok": 5,
+        "confident": 5,
+        "confident_ok": 5
+      },
+      "Squash": {
+        "total": 1,
+        "disease_ok": 1,
+        "confident": 1,
+        "confident_ok": 1
+      },
+      "Sugarcane": {
+        "total": 13,
+        "disease_ok": 9,
+        "confident": 9,
+        "confident_ok": 8
+      },
+      "Tomato": {
+        "total": 10,
+        "disease_ok": 10,
+        "confident": 9,
+        "confident_ok": 9
+      },
+      "Turmeric": {
+        "total": 5,
+        "disease_ok": 5,
+        "confident": 4,
+        "confident_ok": 4
+      }
+    },
+    "previews": [
+      {
+        "idx": 0,
+        "expected_label": "Blackgram___Cercospora_Leaf_Spot",
+        "use_crop_hint": false,
+        "top1_ok": true,
+        "uncertain": false,
+        "confused": false,
+        "predicted": {
+          "raw_observations": {
+            "leaf_shape": "trifoliate legume leaf with narrower ovate-rhomboid leaflets",
+            "lesion_color": "brown to dark brown necrotic spots",
+            "lesion_texture_and_elevation": "flat to sunken dry necrotic lesions",
+            "pattern_location": "scattered discrete spots or blotches across the blade"
+          },
+          "plant": "Blackgram (Urad)",
+          "health_status": "unhealthy",
+          "condition": "Cercospora Leaf Spot",
+          "possible_diagnosis": "Possible Blackgram Cercospora leaf spot (Cercospora canescens)",
+          "issue_categories": [
+            "disease",
+            "fungal"
+          ],
+          "visible_evidence": [
+            "Circular brown spots with gray centers and reddish-brown margins"
+          ],
+          "assumptions": [
+            "Gray-centered circular spots indicate Cercospora leaf spot."
+          ],
+          "differential": [
+            "Brown Spot",
+            "Insect / Pest Damage"
+          ],
+          "image_quality": "good",
+          "is_confused": false,
+          "confidence": 0.8741,
+          "confidence_caveat": "Model confidence is a rough indicator, not a guaranteed probability; verify chemical dosages on product label or with local KVK.",
+          "top_candidates": [
+            {
+              "class_id": "Blackgram___Cercospora_Leaf_Spot",
+              "plant": "Blackgram (Urad)",
+              "condition": "Cercospora Leaf Spot",
+              "health_status": "unhealthy",
+              "probability": 0.8741
+            },
+            {
+              "class_id": "Rice___Brown_Spot",
+              "plant": "Rice",
+              "condition": "Brown Spot",
+              "health_status": "unhealthy",
+              "probability": 0.0021
+            },
+            {
+              "class_id": "Blackgram___Insect_Damage",
+              "plant": "Blackgram (Urad)",
+              "condition": "Insect / Pest Damage",
+              "health_status": "unhealthy",
+              "probability": 0.0018
+            }
+          ],
+          "uncertainty_reason": null,
+          "recommended_capture": [],
+          "quality_metrics": {
+            "image_quality": "good",
+            "is_acceptable": true,
+            "blur_score": 145.5,
+            "brightness": 231.4,
+            "contrast": 58.8,
+            "issues": [],
+            "tips": []
+          }
+        }
+      },
+      {
+        "idx": 1,
+        "expected_label": "Citrus___Greening",
+        "use_crop_hint": false,
+        "top1_ok": true,
+        "uncertain": false,
+        "confused": false,
+        "predicted": {
+          "raw_observations": {
+            "leaf_shape": "ovate glossy citrus leaf with winged petiole",
+            "lesion_color": "pale yellow to golden-yellow chlorosis",
+            "lesion_texture_and_elevation": "flat color change or mottling without deep necrosis",
+            "pattern_location": "strictly along veins, midrib, or interveinal bands"
+          },
+          "plant": "Citrus (Orange/Mosambi)",
+          "health_status": "unhealthy",
+          "condition": "Huanglongbing (Citrus Greening)",
+          "possible_diagnosis": "Possible Citrus greening / Huanglongbing (HLB)",
+          "issue_categories": [
+            "disease",
+            "bacterial",
+            "abnormal colouring"
+          ],
+          "visible_evidence": [
+            "Asymmetrical blotchy yellow mottling across leaf veins"
+          ],
+          "assumptions": [
+            "Asymmetric blotchy mottle suggests vascular HLB bacterial infection."
+          ],
+          "differential": [
+            "Black Spot",
+            "Insect / Pest Damage"
+          ],
+          "image_quality": "moderate",
+          "is_confused": false,
+          "confidence": 0.8641,
+          "confidence_caveat": "Model confidence is a rough indicator, not a guaranteed probability; verify chemical dosages on product label or with local KVK.",
+          "top_candidates": [
+            {
+              "class_id": "Citrus___Greening",
+              "plant": "Citrus (Orange/Mosambi)",
+              "condition": "Huanglongbing (Citrus Greening)",
+              "health_status": "unhealthy",
+              "probability": 0.8641
+            },
+            {
+              "class_id": "Citrus___Black_Spot",
+              "plant": "Citrus (Orange/Mosambi)",
+              "condition": "Black Spot",
+              "health_status": "unhealthy",
+              "probability": 0.015
+            },
+            {
+              "class_id": "Potato___Pest_Damage",
+              "plant": "Potato",
+              "condition": "Insect / Pest Damage",
+              "health_status": "unhealthy",
+              "probability": 0.0018
+            }
+          ],
+          "uncertainty_reason": null,
+          "recommended_capture": [],
+          "quality_metrics": {
+            "image_quality": "moderate",
+            "is_acceptable": true,
+            "blur_score": 39.3,
+            "brightness": 129.1,
+            "contrast": 36.5,
+            "issues": [],
+            "tips": []
+          }
+        }
+      },
+      {
+        "idx": 2,
+        "expected_label": "Tomato___Mosaic_Virus",
+        "use_crop_hint": false,
+        "top1_ok": true,
+        "uncertain": false,
+        "confused": false,
+        "predicted": {
+          "raw_observations": {
+            "leaf_shape": "pinnately compound deeply serrated tomato leaflets",
+            "lesion_color": "pale yellow to golden-yellow chlorosis",
+            "lesion_texture_and_elevation": "flat color change or mottling without deep necrosis",
+            "pattern_location": "scattered discrete spots or blotches across the blade"
+          },
+          "plant": "Tomato",
+          "health_status": "unhealthy",
+          "condition": "Tomato Mosaic Virus",
+          "possible_diagnosis": "Possible Tomato mosaic virus (ToMV)",
+          "issue_categories": [
+            "disease",
+            "viral",
+            "abnormal colouring"
+          ],
+          "visible_evidence": [
+            "Mottled light-green and dark-green mosaic pattern with slight distortion"
+          ],
+          "assumptions": [
+            "Light/dark green mottling suggests viral mosaic infection."
+          ],
+          "differential": [
+            "Spider Mites (Two-spotted spider mite)",
+            "Cercospora Spot"
+          ],
+          "image_quality": "good",
+          "is_confused": false,
+          "confidence": 0.8389,
+          "confidence_caveat": "Model confidence is a rough indicator, not a guaranteed probability; verify chemical dosages on product label or with local KVK.",
+          "top_candidates": [
+            {
+              "class_id": "Tomato___Mosaic_Virus",
+              "plant": "Tomato",
+              "condition": "Tomato Mosaic Virus",
+              "health_status": "unhealthy",
+              "probability": 0.8389
+            },
+            {
+              "class_id": "Tomato___Spider_Mites",
+              "plant": "Tomato",
+              "condition": "Spider Mites (Two-spotted spider mite)",
+              "health_status": "unhealthy",
+              "probability": 0.0027
+            },
+            {
+              "class_id": "Pomegranate___Cercospora_Spot",
+              "plant": "Pomegranate",
+              "condition": "Cercospora Spot",
+              "health_status": "unhealthy",
+              "probability": 0.0016
+            }
+          ],
+          "uncertainty_reason": null,
+          "recommended_capture": [],
+          "quality_metrics": {
+            "image_quality": "good",
+            "is_acceptable": true,
+            "blur_score": 5238.7,
+            "brightness": 129.0,
+            "contrast": 41.0,
+            "issues": [],
+            "tips": []
+          }
+        }
+      },
+      {
+        "idx": 3,
+        "expected_label": "Grape___Bacterial_Leaf_Spot",
+        "use_crop_hint": false,
+        "top1_ok": true,
+        "uncertain": false,
+        "confused": false,
+        "predicted": {
+          "raw_observations": {
+            "leaf_shape": "palmately lobed serrated grapevine leaf",
+            "lesion_color": "brown necrotic lesions with yellow halos",
+            "lesion_texture_and_elevation": "water-soaked margin turning dark necrotic",
+            "pattern_location": "scattered discrete spots or blotches across the blade"
+          },
+          "plant": "Grape",
+          "health_status": "unhealthy",
+          "condition": "Bacterial Leaf Spot",
+          "possible_diagnosis": "Possible Grape bacterial leaf spot (Xanthomonas / Pseudomonas)",
+          "issue_categories": [
+            "disease",
+            "bacterial"
+          ],
+          "visible_evidence": [
+            "Small angular dark brown spots often surrounded by chlorotic borders"
+          ],
+          "assumptions": [
+            "Angular necrotic spotting suggests bacterial leaf spot."
+          ],
+          "differential": [
+            "Septoria Leaf Spot",
+            "Downy Mildew"
+          ],
+          "image_quality": "good",
+          "is_confused": false,
+          "confidence": 0.8788,
+          "confidence_caveat": "Model confidence is a rough indicator, not a guaranteed probability; verify chemical dosages on product label or with local KVK.",
+          "top_candidates": [
+            {
+              "class_id": "Grape___Bacterial_Leaf_Spot",
+              "plant": "Grape",
+              "condition": "Bacterial Leaf Spot",
+              "health_status": "unhealthy",
+              "probability": 0.8788
+            },
+            {
+              "class_id": "Tomato___Septoria_Leaf_Spot",
+              "plant": "Tomato",
+              "condition": "Septoria Leaf Spot",
+              "health_status": "unhealthy",
+              "probability": 0.0024
+            },
+            {
+              "class_id": "Okra___Downy_Mildew",
+              "plant": "Okra (Bhindi)",
+              "condition": "Downy Mildew",
+              "health_status": "unhealthy",
+              "probability": 0.0016
+            }
+          ],
+          "uncertainty_reason": null,
+          "recommended_capture": [],
+          "quality_metrics": {
+            "image_quality": "good",
+            "is_acceptable": true,
+            "blur_score": 342.9,
+            "brightness": 140.7,
+            "contrast": 43.2,
+            "issues": [],
+            "tips": []
+          }
+        }
+      },
+      {
+        "idx": 4,
+        "expected_label": "Finger_Millet___Blast",
+        "use_crop_hint": false,
+        "top1_ok": true,
+        "uncertain": false,
+        "confused": false,
+        "predicted": {
+          "raw_observations": {
+            "leaf_shape": "narrow linear grass-like monocot blade",
+            "lesion_color": "brown necrotic lesions with yellow halos",
+            "lesion_texture_and_elevation": "flat color change or mottling without deep necrosis",
+            "pattern_location": "scattered discrete spots or blotches across the blade"
+          },
+          "plant": "Finger Millet (Ragi)",
+          "health_status": "unhealthy",
+          "condition": "Blast",
+          "possible_diagnosis": "Possible Finger millet blast (Pyricularia grisea)",
+          "issue_categories": [
+            "disease",
+            "fungal"
+          ],
+          "visible_evidence": [
+            "Spindle-shaped lesions with grayish centers and brown margins"
+          ],
+          "assumptions": [
+            "Spindle lesions on millet foliage indicate Pyricularia blast."
+          ],
+          "differential": [
+            "Tikka Leaf Spot",
+            "Mottle Virus"
+          ],
+          "image_quality": "good",
+          "is_confused": false,
+          "confidence": 0.8576,
+          "confidence_caveat": "Model confidence is a rough indicator, not a guaranteed probability; verify chemical dosages on product label or with local KVK.",
+          "top_candidates": [
+            {
+              "class_id": "Finger_Millet___Blast",
+              "plant": "Finger Millet (Ragi)",
+              "condition": "Blast",
+              "health_status": "unhealthy",
+              "probability": 0.8576
+            },
+            {
+              "class_id": "Groundnut___Tikka_Leaf_Spot",
+              "plant": "Groundnut (Peanut)",
+              "condition": "Tikka Leaf Spot",
+              "health_status": "unhealthy",
+              "probability": 0.0044
+            },
+            {
+              "class_id": "Finger_Millet___Mottle",
+              "plant": "Finger Millet (Ragi)",
+              "condition": "Mottle Virus",
+              "health_status": "unhealthy",
+              "probability": 0.0019
+            }
+          ],
+          "uncertainty_reason": null,
+          "recommended_capture": [],
+          "quality_metrics": {
+            "image_quality": "good",
+            "is_acceptable": true,
+            "blur_score": 220.7,
+            "brightness": 98.6,
+            "contrast": 29.9,
+            "issues": [],
+            "tips": []
+          }
+        }
+      },
+      {
+        "idx": 5,
+        "expected_label": "Cowpea___Mosaic_Virus",
+        "use_crop_hint": false,
+        "top1_ok": true,
+        "uncertain": false,
+        "confused": false,
+        "predicted": {
+          "raw_observations": {
+            "leaf_shape": "trifoliate legume leaf with narrower ovate-rhomboid leaflets",
+            "lesion_color": "pale yellow to golden-yellow chlorosis",
+            "lesion_texture_and_elevation": "flat color change or mottling without deep necrosis",
+            "pattern_location": "scattered discrete spots or blotches across the blade"
+          },
+          "plant": "Cowpea (Chavli)",
+          "health_status": "unhealthy",
+          "condition": "Mosaic Virus",
+          "possible_diagnosis": "Possible Blackgram mungbean mosaic virus (MoMV)",
+          "issue_categories": [
+            "disease",
+            "viral",
+            "abnormal colouring"
+          ],
+          "visible_evidence": [
+            "Broad golden-yellow and green mosaic blotches on narrower trifoliate leaflets"
+          ],
+          "assumptions": [
+            "Foliar mosaic blotching indicates viral infection."
+          ],
+          "differential": [
+            "Late Blight",
+            "Northern Leaf Blight"
+          ],
+          "image_quality": "good",
+          "is_confused": false,
+          "confidence": 0.89,
+          "confidence_caveat": "Model confidence is a rough indicator, not a guaranteed probability; verify chemical dosages on product label or with local KVK.",
+          "top_candidates": [
+            {
+              "class_id": "Cowpea___Mosaic_Virus",
+              "plant": "Cowpea (Chavli)",
+              "condition": "Mosaic Virus",
+              "health_status": "unhealthy",
+              "probability": 0.89
+            },
+            {
+              "class_id": "Tomato___Late_Blight",
+              "plant": "Tomato",
+              "condition": "Late Blight",
+              "health_status": "unhealthy",
+              "probability": 0.002
+            },
+            {
+              "class_id": "Corn___Northern_Leaf_Blight",
+              "plant": "Corn (Maize)",
+              "condition": "Northern Leaf Blight",
+              "health_status": "unhealthy",
+              "probability": 0.0016
+            }
+          ],
+          "uncertainty_reason": null,
+          "recommended_capture": [],
+          "quality_metrics": {
+            "image_quality": "good",
+            "is_acceptable": true,
+            "blur_score": 57.8,
+            "brightness": 62.8,
+            "contrast": 14.0,
+            "issues": [],
+            "tips": []
+          }
+        }
+      },
+      {
+        "idx": 6,
+        "expected_label": "Pomegranate___Fruit_Borer",
+        "use_crop_hint": false,
+        "top1_ok": true,
+        "uncertain": false,
+        "confused": false,
+        "predicted": {
+          "raw_observations": {
+            "leaf_shape": "partially obscured by broken fruit skin",
+            "lesion_color": "brown to dark brown necrotic spots",
+            "lesion_texture_and_elevation": "physical chewing holes, cuts, or rolled/webbed tissue",
+            "pattern_location": "scattered discrete spots or blotches across the blade"
+          },
+          "plant": "Pomegranate",
+          "health_status": "unhealthy",
+          "condition": "Fruit Borer (Carob Moth)",
+          "possible_diagnosis": "Possible Pomegranate fruit borer / Hypoarchaea",
+          "issue_categories": [
+            "pest damage",
+            "physical damage"
+          ],
+          "visible_evidence": [
+            "Holed, split, or chewed pomegranate fruit holes"
+          ],
+          "assumptions": [
+            "Open holes indicate moth pest feeding."
+          ],
+          "differential": [
+            "Anthracnose",
+            "Phyllosticta Leaf Spot"
+          ],
+          "image_quality": "moderate",
+          "is_confused": false,
+          "confidence": 0.8511,
+          "confidence_caveat": "Model confidence is a rough indicator, not a guaranteed probability; verify chemical dosages on product label or with local KVK.",
+          "top_candidates": [
+            {
+              "class_id": "Pomegranate___Fruit_Borer",
+              "plant": "Pomegranate",
+              "condition": "Fruit Borer (Carob Moth)",
+              "health_status": "unhealthy",
+              "probability": 0.8511
+            },
+            {
+              "class_id": "Pomegranate___Anthracnose",
+              "plant": "Pomegranate",
+              "condition": "Anthracnose",
+              "health_status": "unhealthy",
+              "probability": 0.0056
+            },
+            {
+              "class_id": "Okra___Phyllosticta_Leaf_Spot",
+              "plant": "Okra (Bhindi)",
+              "condition": "Phyllosticta Leaf Spot",
+              "health_status": "unhealthy",
+              "probability": 0.0019
+            }
+          ],
+          "uncertainty_reason": null,
+          "recommended_capture": [],
+          "quality_metrics": {
+            "image_quality": "moderate",
+            "is_acceptable": true,
+            "blur_score": 29.2,
+            "brightness": 82.1,
+            "contrast": 31.4,
+            "issues": [],
+            "tips": []
+          }
+        }
+      },
+      {
+        "idx": 7,
+        "expected_label": "Chilli___Powdery_Mildew",
+        "use_crop_hint": false,
+        "top1_ok": true,
+        "uncertain": false,
+        "confused": false,
+        "predicted": {
+          "raw_observations": {
+            "leaf_shape": "small glossy lance-shaped pointed leaf",
+            "lesion_color": "white powdery or waxy patches",
+            "lesion_texture_and_elevation": "superficial powdery or velvety surface film",
+            "pattern_location": "scattered discrete spots or blotches across the blade"
+          },
+          "plant": "Chilli",
+          "health_status": "unhealthy",
+          "condition": "Powdery Mildew",
+          "possible_diagnosis": "Possible Chilli powdery mildew (Leveillula taurica)",
+          "issue_categories": [
+            "disease",
+            "fungal"
+          ],
+          "visible_evidence": [
+            "Powdery white fungal patches with yellow blotches on leaf surface"
+          ],
+          "assumptions": [
+            "Powdery white coating indicates Leveillula taurica mildew."
+          ],
+          "differential": [
+            "Powdery Mildew",
+            "Phyllosticta Leaf Spot"
+          ],
+          "image_quality": "good",
+          "is_confused": false,
+          "confidence": 0.8381,
+          "confidence_caveat": "Model confidence is a rough indicator, not a guaranteed probability; verify chemical dosages on product label or with local KVK.",
+          "top_candidates": [
+            {
+              "class_id": "Chilli___Powdery_Mildew",
+              "plant": "Chilli",
+              "condition": "Powdery Mildew",
+              "health_status": "unhealthy",
+              "probability": 0.8381
+            },
+            {
+              "class_id": "Blackgram___Powdery_Mildew",
+              "plant": "Blackgram (Urad)",
+              "condition": "Powdery Mildew",
+              "health_status": "unhealthy",
+              "probability": 0.0031
+            },
+            {
+              "class_id": "Okra___Phyllosticta_Leaf_Spot",
+              "plant": "Okra (Bhindi)",
+              "condition": "Phyllosticta Leaf Spot",
+              "health_status": "unhealthy",
+              "probability": 0.0027
+            }
+          ],
+          "uncertainty_reason": null,
+          "recommended_capture": [],
+          "quality_metrics": {
+            "image_quality": "good",
+            "is_acceptable": true,
+            "blur_score": 72.1,
+            "brightness": 118.2,
+            "contrast": 40.7,
+            "issues": [],
+            "tips": []
+          }
+        }
+      },
+      {
+        "idx": 8,
+        "expected_label": "Potato___Healthy",
+        "use_crop_hint": false,
+        "top1_ok": true,
+        "uncertain": false,
+        "confused": false,
+        "predicted": {
+          "raw_observations": {
+            "leaf_shape": "pinnately compound leaf with rounded-ovate leaflets",
+            "lesion_color": "none (uniform green)",
+            "lesion_texture_and_elevation": "healthy uniform lamina",
+            "pattern_location": "none (uniform green)"
+          },
+          "plant": "Potato",
+          "health_status": "healthy",
+          "condition": "Healthy",
+          "possible_diagnosis": "Healthy Potato leaf with no visible disease symptoms",
+          "issue_categories": [],
+          "visible_evidence": [
+            "Healthy green potato leaflet without wart, scab, or blight"
+          ],
+          "assumptions": [],
+          "differential": [
+            "Insect / Pest Damage",
+            "Healthy"
+          ],
+          "image_quality": "good",
+          "is_confused": false,
+          "confidence": 0.8378,
+          "confidence_caveat": "Model confidence is a rough indicator, not a guaranteed probability; verify chemical dosages on product label or with local KVK.",
+          "top_candidates": [
+            {
+              "class_id": "Potato___Healthy",
+              "plant": "Potato",
+              "condition": "Healthy",
+              "health_status": "healthy",
+              "probability": 0.8378
+            },
+            {
+              "class_id": "Potato___Pest_Damage",
+              "plant": "Potato",
+              "condition": "Insect / Pest Damage",
+              "health_status": "unhealthy",
+              "probability": 0.0037
+            },
+            {
+              "class_id": "Soybean___Healthy",
+              "plant": "Soybean",
+              "condition": "Healthy",
+              "health_status": "healthy",
+              "probability": 0.0026
+            }
+          ],
+          "uncertainty_reason": null,
+          "recommended_capture": [],
+          "quality_metrics": {
+            "image_quality": "good",
+            "is_acceptable": true,
+            "blur_score": 439.3,
+            "brightness": 121.1,
+            "contrast": 34.0,
+            "issues": [],
+            "tips": []
+          }
+        }
+      },
+      {
+        "idx": 9,
+        "expected_label": "Soybean___Septoria_Brown_Spot",
+        "use_crop_hint": false,
+        "top1_ok": true,
+        "uncertain": false,
+        "confused": false,
+        "predicted": {
+          "raw_observations": {
+            "leaf_shape": "trifoliate legume leaf with narrow elongated lanceolate leaflets",
+            "lesion_color": "reddish-brown to orange-rust",
+            "lesion_texture_and_elevation": "raised 3D bumps, galls, corky scabs, or pustules",
+            "pattern_location": "scattered discrete spots or blotches across the blade"
+          },
+          "plant": "Soybean",
+          "health_status": "unhealthy",
+          "condition": "Septoria Brown Spot",
+          "possible_diagnosis": "Possible Cowpea Septoria brown spot (Septoria vignae)",
+          "issue_categories": [
+            "disease",
+            "fungal"
+          ],
+          "visible_evidence": [
+            "Irregular dark brown specks coalescing into rusty blotches with yellowing"
+          ],
+          "assumptions": [
+            "Irregular clustered brown spots indicate Septoria infection."
+          ],
+          "differential": [
+            "Vein Necrosis",
+            "Dry Leaf / Leaf Scorch"
+          ],
+          "image_quality": "good",
+          "is_confused": false,
+          "confidence": 0.8784,
+          "confidence_caveat": "Model confidence is a rough indicator, not a guaranteed probability; verify chemical dosages on product label or with local KVK.",
+          "top_candidates": [
+            {
+              "class_id": "Soybean___Septoria_Brown_Spot",
+              "plant": "Soybean",
+              "condition": "Septoria Brown Spot",
+              "health_status": "unhealthy",
+              "probability": 0.8784
+            },
+            {
+              "class_id": "Soybean___Vein_Necrosis",
+              "plant": "Soybean",
+              "condition": "Vein Necrosis",
+              "health_status": "unhealthy",
+              "probability": 0.0058
+            },
+            {
+              "class_id": "Soybean___Dry_Leaf",
+              "plant": "Soybean",
+              "condition": "Dry Leaf / Leaf Scorch",
+              "health_status": "unhealthy",
+              "probability": 0.0026
+            }
+          ],
+          "uncertainty_reason": null,
+          "recommended_capture": [],
+          "quality_metrics": {
+            "image_quality": "good",
+            "is_acceptable": true,
+            "blur_score": 351.7,
+            "brightness": 143.5,
+            "contrast": 51.2,
+            "issues": [],
+            "tips": []
+          }
+        }
+      },
+      {
+        "idx": 18,
+        "expected_label": "Cauliflower___Insect_Hole",
+        "use_crop_hint": false,
+        "top1_ok": true,
+        "uncertain": true,
+        "confused": false,
+        "predicted": {
+          "raw_observations": {
+            "leaf_shape": "washed-out bright leaf outline",
+            "lesion_color": "bleached by harsh glare / overexposure",
+            "lesion_texture_and_elevation": "cannot determine due to specular washout",
+            "pattern_location": "unresolvable in overexposed areas"
+          },
+          "plant": "Cauliflower",
+          "health_status": "uncertain",
+          "condition": "Uncertain - Cannot Reliably Identify",
+          "possible_diagnosis": "Cannot reliably identify a single disease from this photo",
+          "issue_categories": [],
+          "visible_evidence": [
+            "Harsh glare / overexposure washes out lesion contrast and leaf coloration."
+          ],
+          "assumptions": [
+            "Image quality is insufficient for reliable symptom identification."
+          ],
+          "differential": [
+            "Insect / Caterpillar Hole Damage",
+            "Leaf Crinkle",
+            "Aphid Infestation"
+          ],
+          "image_quality": "good",
+          "is_confused": false,
+          "confidence": 0.8132,
+          "confidence_caveat": "Model confidence is a rough indicator, not a guaranteed clinical probability; consult KVK/agronomist before spraying.",
+          "top_candidates": [
+            {
+              "class_id": "Cauliflower___Insect_Hole",
+              "plant": "Cauliflower",
+              "condition": "Insect / Caterpillar Hole Damage",
+              "health_status": "unhealthy",
+              "probability": 0.8132
+            },
+            {
+              "class_id": "Blackgram___Leaf_Crinkle",
+              "plant": "Blackgram (Urad)",
+              "condition": "Leaf Crinkle",
+              "health_status": "unhealthy",
+              "probability": 0.0039
+            },
+            {
+              "class_id": "Eggplant___Aphids",
+              "plant": "Eggplant (Brinjal)",
+              "condition": "Aphid Infestation",
+              "health_status": "unhealthy",
+              "probability": 0.0033
+            }
+          ],
+          "uncertainty_reason": "Highest candidate confidence (Insect / Caterpillar Hole Damage: 81%) is below the 70% certainty threshold.",
+          "recommended_capture": [
+            "Retake two sharp photos of the Cauliflower plant in bright diffuse daylight: one straight-on upper leaf close-up and one of the leaf underside."
+          ],
+          "quality_metrics": {
+            "image_quality": "good",
+            "is_acceptable": true,
+            "blur_score": 132.8,
+            "brightness": 168.4,
+            "contrast": 54.9,
+            "issues": [],
+            "tips": []
+          }
+        }
+      },
+      {
+        "idx": 26,
+        "expected_label": "Rice___Leaf_Folder",
+        "use_crop_hint": false,
+        "top1_ok": true,
+        "uncertain": true,
+        "confused": false,
+        "predicted": {
+          "raw_observations": {
+            "leaf_shape": "unresolvable due to poor image quality",
+            "lesion_color": "cannot determine reliably",
+            "lesion_texture_and_elevation": "cannot determine reliably",
+            "pattern_location": "unresolvable"
+          },
+          "plant": "Rice",
+          "health_status": "uncertain",
+          "condition": "Uncertain - Poor Image Quality",
+          "possible_diagnosis": "Cannot reliably diagnose (overexposed / washed out). Please retake the photo.",
+          "issue_categories": [],
+          "visible_evidence": [
+            "Image quality check flagged: overexposed / washed out."
+          ],
+          "assumptions": [
+            "Poor image sharpness or exposure prevents trustworthy visual diagnosis."
+          ],
+          "differential": [
+            "Rice Leaffolder",
+            "Rice Stripe / Bacterial Streak"
+          ],
+          "image_quality": "poor",
+          "is_confused": false,
+          "confidence": 0.8659,
+          "confidence_caveat": "Calibrated rough indicator only; photo retake required.",
+          "top_candidates": [
+            {
+              "class_id": "Rice___Leaf_Folder",
+              "plant": "Rice",
+              "condition": "Rice Leaffolder",
+              "health_status": "unhealthy",
+              "probability": 0.8659
+            },
+            {
+              "class_id": "Rice___Stripe_Disease",
+              "plant": "Rice",
+              "condition": "Rice Stripe / Bacterial Streak",
+              "health_status": "unhealthy",
+              "probability": 0.0185
+            },
+            {
+              "class_id": "Rice___Insect_Damage",
+              "plant": "Rice",
+              "condition": "Insect / Pest Damage",
+              "health_status": "unhealthy",
+              "probability": 0.0135
+            }
+          ],
+          "uncertainty_reason": "Image quality failed pre-check (overexposed / washed out).",
+          "recommended_capture": [
+            "Avoid harsh direct midday glare; shade the leaf slightly so spot colors and margins remain clear."
+          ],
+          "quality_metrics": {
+            "image_quality": "poor",
+            "is_acceptable": false,
+            "blur_score": 94.9,
+            "brightness": 250.8,
+            "contrast": 25.9,
+            "issues": [
+              "overexposed / washed out"
+            ],
+            "tips": [
+              "Avoid harsh direct midday glare; shade the leaf slightly so spot colors and margins remain clear."
+            ]
+          }
+        }
+      },
+      {
+        "idx": 28,
+        "expected_label": "Sugarcane___Brown_Rust",
+        "use_crop_hint": false,
+        "top1_ok": false,
+        "uncertain": true,
+        "confused": true,
+        "predicted": {
+          "raw_observations": {
+            "leaf_shape": "long narrow strap-like monocot blade with prominent central midrib",
+            "lesion_color": "pale yellow to golden-yellow chlorosis",
+            "lesion_texture_and_elevation": "flat color change or mottling without deep necrosis",
+            "pattern_location": "strictly along veins, midrib, or interveinal bands"
+          },
+          "plant": "Sugarcane",
+          "health_status": "uncertain",
+          "condition": "Uncertain (Banded Chlorosis vs Brown Rust)",
+          "possible_diagnosis": "Confused between Banded Chlorosis (45%) and Brown Rust (41%) \u2014 retake needed to separate them",
+          "issue_categories": [
+            "environmental stress",
+            "abnormal colouring"
+          ],
+          "visible_evidence": [
+            "Transverse chlorotic bands across the sugarcane leaf blade"
+          ],
+          "assumptions": [
+            "Temperature or cold-shock stress can produce banded leaf chlorosis."
+          ],
+          "differential": [
+            "Banded Chlorosis",
+            "Brown Rust",
+            "Viral Disease"
+          ],
+          "image_quality": "good",
+          "is_confused": true,
+          "confidence": 0.4473,
+          "confidence_caveat": "Model confidence is a rough indicator, not a guaranteed clinical probability; consult KVK/agronomist before spraying.",
+          "top_candidates": [
+            {
+              "class_id": "Sugarcane___Banded_Chlorosis",
+              "plant": "Sugarcane",
+              "condition": "Banded Chlorosis",
+              "health_status": "unhealthy",
+              "probability": 0.4473
+            },
+            {
+              "class_id": "Sugarcane___Brown_Rust",
+              "plant": "Sugarcane",
+              "condition": "Brown Rust",
+              "health_status": "unhealthy",
+              "probability": 0.4135
+            },
+            {
+              "class_id": "Sugarcane___Viral_Disease",
+              "plant": "Sugarcane",
+              "condition": "Viral Disease",
+              "health_status": "unhealthy",
+              "probability": 0.0066
+            }
+          ],
+          "uncertainty_reason": "Top-2 diseases are too close in visual confidence: Banded Chlorosis (45%) vs Brown Rust (41%).",
+          "recommended_capture": [
+            "Take a clear photo of the UNDERSIDE (backside) of the leaf to show mold, rust pustules, webbing, or sucking pests.",
+            "Capture the top growing shoot and youngest emerging leaves from a 45\u00b0 angle in even daylight to show curling, vein clearing, or mosaic mottling."
+          ],
+          "quality_metrics": {
+            "image_quality": "good",
+            "is_acceptable": true,
+            "blur_score": 94.4,
+            "brightness": 172.6,
+            "contrast": 22.7,
+            "issues": [],
+            "tips": []
+          }
+        }
+      },
+      {
+        "idx": 31,
+        "expected_label": "Blackgram___Insect_Damage",
+        "use_crop_hint": false,
+        "top1_ok": true,
+        "uncertain": true,
+        "confused": false,
+        "predicted": {
+          "raw_observations": {
+            "leaf_shape": "unresolvable due to poor image quality",
+            "lesion_color": "cannot determine reliably",
+            "lesion_texture_and_elevation": "cannot determine reliably",
+            "pattern_location": "unresolvable"
+          },
+          "plant": "Blackgram (Urad)",
+          "health_status": "uncertain",
+          "condition": "Uncertain - Poor Image Quality",
+          "possible_diagnosis": "Cannot reliably diagnose (overexposed / washed out). Please retake the photo.",
+          "issue_categories": [],
+          "visible_evidence": [
+            "Image quality check flagged: overexposed / washed out."
+          ],
+          "assumptions": [
+            "Poor image sharpness or exposure prevents trustworthy visual diagnosis."
+          ],
+          "differential": [
+            "Insect / Pest Damage",
+            "Tomato Yellow Leaf Curl Virus"
+          ],
+          "image_quality": "poor",
+          "is_confused": false,
+          "confidence": 0.8462,
+          "confidence_caveat": "Calibrated rough indicator only; photo retake required.",
+          "top_candidates": [
+            {
+              "class_id": "Blackgram___Insect_Damage",
+              "plant": "Blackgram (Urad)",
+              "condition": "Insect / Pest Damage",
+              "health_status": "unhealthy",
+              "probability": 0.8462
+            },
+            {
+              "class_id": "Tomato___Yellow_Leaf_Curl_Virus",
+              "plant": "Tomato",
+              "condition": "Tomato Yellow Leaf Curl Virus",
+              "health_status": "unhealthy",
+              "probability": 0.0017
+            },
+            {
+              "class_id": "Cowpea___Rust",
+              "plant": "Cowpea (Chavli)",
+              "condition": "Rust",
+              "health_status": "unhealthy",
+              "probability": 0.0016
+            }
+          ],
+          "uncertainty_reason": "Image quality failed pre-check (overexposed / washed out).",
+          "recommended_capture": [
+            "Avoid harsh direct midday glare; shade the leaf slightly so spot colors and margins remain clear.",
+            "Capture the top growing shoot and youngest emerging leaves from a 45\u00b0 angle in even daylight to show curling, vein clearing, or mosaic mottling."
+          ],
+          "quality_metrics": {
+            "image_quality": "poor",
+            "is_acceptable": false,
+            "blur_score": 201.5,
+            "brightness": 243.7,
+            "contrast": 34.1,
+            "issues": [
+              "overexposed / washed out"
+            ],
+            "tips": [
+              "Avoid harsh direct midday glare; shade the leaf slightly so spot colors and margins remain clear."
+            ]
+          }
+        }
+      },
+      {
+        "idx": 38,
+        "expected_label": "Tomato___Late_Blight",
+        "use_crop_hint": false,
+        "top1_ok": true,
+        "uncertain": true,
+        "confused": false,
+        "predicted": {
+          "raw_observations": {
+            "leaf_shape": "washed-out bright leaf outline",
+            "lesion_color": "bleached by harsh glare / overexposure",
+            "lesion_texture_and_elevation": "cannot determine due to specular washout",
+            "pattern_location": "unresolvable in overexposed areas"
+          },
+          "plant": "Tomato",
+          "health_status": "uncertain",
+          "condition": "Uncertain - Cannot Reliably Identify",
+          "possible_diagnosis": "Cannot reliably identify a single disease from this photo",
+          "issue_categories": [],
+          "visible_evidence": [
+            "Harsh glare / overexposure washes out lesion contrast and leaf coloration."
+          ],
+          "assumptions": [
+            "Image quality is insufficient for reliable symptom identification."
+          ],
+          "differential": [
+            "Late Blight",
+            "Early Blight",
+            "Anthracnose"
+          ],
+          "image_quality": "good",
+          "is_confused": false,
+          "confidence": 0.8426,
+          "confidence_caveat": "Model confidence is a rough indicator, not a guaranteed clinical probability; consult KVK/agronomist before spraying.",
+          "top_candidates": [
+            {
+              "class_id": "Tomato___Late_Blight",
+              "plant": "Tomato",
+              "condition": "Late Blight",
+              "health_status": "unhealthy",
+              "probability": 0.8426
+            },
+            {
+              "class_id": "Tomato___Early_Blight",
+              "plant": "Tomato",
+              "condition": "Early Blight",
+              "health_status": "unhealthy",
+              "probability": 0.0152
+            },
+            {
+              "class_id": "Papaya___Anthracnose",
+              "plant": "Papaya",
+              "condition": "Anthracnose",
+              "health_status": "unhealthy",
+              "probability": 0.0028
+            }
+          ],
+          "uncertainty_reason": "Highest candidate confidence (Late Blight: 84%) is below the 70% certainty threshold.",
+          "recommended_capture": [
+            "Take a sharp close-up (10\u201315 cm away) of 1\u20132 individual lesions at a slight 30\u00b0 side angle to distinguish flat/concentric rings from raised warts or corky scabs."
+          ],
+          "quality_metrics": {
+            "image_quality": "good",
+            "is_acceptable": true,
+            "blur_score": 1769.4,
+            "brightness": 124.9,
+            "contrast": 40.6,
+            "issues": [],
+            "tips": []
+          }
+        }
+      },
+      {
+        "idx": 41,
+        "expected_label": "Cowpea___Bacterial_Wilt",
+        "use_crop_hint": false,
+        "top1_ok": true,
+        "uncertain": true,
+        "confused": false,
+        "predicted": {
+          "raw_observations": {
+            "leaf_shape": "unresolvable due to poor image quality",
+            "lesion_color": "cannot determine reliably",
+            "lesion_texture_and_elevation": "cannot determine reliably",
+            "pattern_location": "unresolvable"
+          },
+          "plant": "Cowpea (Chavli)",
+          "health_status": "uncertain",
+          "condition": "Uncertain - Poor Image Quality",
+          "possible_diagnosis": "Cannot reliably diagnose (too dark / underexposed). Please retake the photo.",
+          "issue_categories": [],
+          "visible_evidence": [
+            "Image quality check flagged: too dark / underexposed."
+          ],
+          "assumptions": [
+            "Poor image sharpness or exposure prevents trustworthy visual diagnosis."
+          ],
+          "differential": [
+            "Bacterial Wilt",
+            "Healthy"
+          ],
+          "image_quality": "poor",
+          "is_confused": false,
+          "confidence": 0.8488,
+          "confidence_caveat": "Calibrated rough indicator only; photo retake required.",
+          "top_candidates": [
+            {
+              "class_id": "Cowpea___Bacterial_Wilt",
+              "plant": "Cowpea (Chavli)",
+              "condition": "Bacterial Wilt",
+              "health_status": "unhealthy",
+              "probability": 0.8488
+            },
+            {
+              "class_id": "Papaya___Healthy",
+              "plant": "Papaya",
+              "condition": "Healthy",
+              "health_status": "healthy",
+              "probability": 0.0017
+            },
+            {
+              "class_id": "Corn___Common_Rust",
+              "plant": "Corn (Maize)",
+              "condition": "Common Rust",
+              "health_status": "unhealthy",
+              "probability": 0.0015
+            }
+          ],
+          "uncertainty_reason": "Image quality failed pre-check (too dark / underexposed).",
+          "recommended_capture": [
+            "Take the photo in brighter indirect daylight without heavy shadow blocking the leaf.",
+            "Also photograph the leaf sheath, midrib, or lower stem/collar (and a split stem if wilting/rotting) to check for internal reddening or vascular browning."
+          ],
+          "quality_metrics": {
+            "image_quality": "poor",
+            "is_acceptable": false,
+            "blur_score": 185.1,
+            "brightness": 29.3,
+            "contrast": 27.0,
+            "issues": [
+              "too dark / underexposed"
+            ],
+            "tips": [
+              "Take the photo in brighter indirect daylight without heavy shadow blocking the leaf."
+            ]
+          }
+        }
+      },
+      {
+        "idx": 48,
+        "expected_label": "Rice___Sheath_Blight",
+        "use_crop_hint": false,
+        "top1_ok": false,
+        "uncertain": true,
+        "confused": true,
+        "predicted": {
+          "raw_observations": {
+            "leaf_shape": "long narrow linear grass blade with parallel venation",
+            "lesion_color": "reddish-brown to orange-rust",
+            "lesion_texture_and_elevation": "flat color change or mottling without deep necrosis",
+            "pattern_location": "strictly along veins, midrib, or interveinal bands"
+          },
+          "plant": "Rice",
+          "health_status": "uncertain",
+          "condition": "Uncertain (Tungro Virus vs Rice Blast)",
+          "possible_diagnosis": "Confused between Tungro Virus (39%) and Rice Blast (21%) \u2014 retake needed to separate them",
+          "issue_categories": [
+            "disease",
+            "viral",
+            "abnormal colouring"
+          ],
+          "visible_evidence": [
+            "Yellow-green mottling, bronzing, and basal necrosis along leaf veins"
+          ],
+          "assumptions": [
+            "Systemic chlorotic mottling along leaf veins indicates viral tungro."
+          ],
+          "differential": [
+            "Tungro Virus",
+            "Rice Blast",
+            "Leaf Scald"
+          ],
+          "image_quality": "good",
+          "is_confused": true,
+          "confidence": 0.3949,
+          "confidence_caveat": "Model confidence is a rough indicator, not a guaranteed clinical probability; consult KVK/agronomist before spraying.",
+          "top_candidates": [
+            {
+              "class_id": "Rice___Tungro",
+              "plant": "Rice",
+              "condition": "Tungro Virus",
+              "health_status": "unhealthy",
+              "probability": 0.3949
+            },
+            {
+              "class_id": "Rice___Blast",
+              "plant": "Rice",
+              "condition": "Rice Blast",
+              "health_status": "unhealthy",
+              "probability": 0.2107
+            },
+            {
+              "class_id": "Rice___Leaf_Scald",
+              "plant": "Rice",
+              "condition": "Leaf Scald",
+              "health_status": "unhealthy",
+              "probability": 0.0316
+            }
+          ],
+          "uncertainty_reason": "Top-2 diseases are too close in visual confidence: Tungro Virus (39%) vs Rice Blast (21%).",
+          "recommended_capture": [
+            "Take a sharp close-up (10\u201315 cm away) of 1\u20132 individual lesions at a slight 30\u00b0 side angle to distinguish flat/concentric rings from raised warts or corky scabs.",
+            "Capture the top growing shoot and youngest emerging leaves from a 45\u00b0 angle in even daylight to show curling, vein clearing, or mosaic mottling."
+          ],
+          "quality_metrics": {
+            "image_quality": "good",
+            "is_acceptable": true,
+            "blur_score": 1096.4,
+            "brightness": 138.1,
+            "contrast": 35.2,
+            "issues": [],
+            "tips": []
+          }
+        }
+      },
+      {
+        "idx": 62,
+        "expected_label": "Blackgram___Yellow_Mosaic",
+        "use_crop_hint": false,
+        "top1_ok": true,
+        "uncertain": true,
+        "confused": false,
+        "predicted": {
+          "raw_observations": {
+            "leaf_shape": "trifoliate legume leaf with broad ovate leaflets",
+            "lesion_color": "pale yellow to golden-yellow chlorosis",
+            "lesion_texture_and_elevation": "flat color change or mottling without deep necrosis",
+            "pattern_location": "scattered discrete spots or blotches across the blade"
+          },
+          "plant": "Blackgram (Urad)",
+          "health_status": "uncertain",
+          "condition": "Uncertain - Cannot Reliably Identify",
+          "possible_diagnosis": "Cannot reliably identify a single disease from this photo",
+          "issue_categories": [
+            "disease",
+            "viral",
+            "abnormal colouring"
+          ],
+          "visible_evidence": [
+            "Broad golden-yellow and green mosaic blotches across leaflets"
+          ],
+          "assumptions": [
+            "Mosaic blotching indicates whitefly-transmitted SYMV."
+          ],
+          "differential": [
+            "Yellow Mosaic Virus",
+            "Anthracnose",
+            "Bacterial Spot"
+          ],
+          "image_quality": "good",
+          "is_confused": false,
+          "confidence": 0.618,
+          "confidence_caveat": "Model confidence is a rough indicator, not a guaranteed clinical probability; consult KVK/agronomist before spraying.",
+          "top_candidates": [
+            {
+              "class_id": "Blackgram___Yellow_Mosaic",
+              "plant": "Blackgram (Urad)",
+              "condition": "Yellow Mosaic Virus",
+              "health_status": "unhealthy",
+              "probability": 0.618
+            },
+            {
+              "class_id": "Papaya___Anthracnose",
+              "plant": "Papaya",
+              "condition": "Anthracnose",
+              "health_status": "unhealthy",
+              "probability": 0.0803
+            },
+            {
+              "class_id": "Papaya___Bacterial_Spot",
+              "plant": "Papaya",
+              "condition": "Bacterial Spot",
+              "health_status": "unhealthy",
+              "probability": 0.0093
+            }
+          ],
+          "uncertainty_reason": "Highest candidate confidence (Yellow Mosaic Virus: 62%) is below the 70% certainty threshold.",
+          "recommended_capture": [
+            "Take a sharp close-up (10\u201315 cm away) of 1\u20132 individual lesions at a slight 30\u00b0 side angle to distinguish flat/concentric rings from raised warts or corky scabs.",
+            "Capture the top growing shoot and youngest emerging leaves from a 45\u00b0 angle in even daylight to show curling, vein clearing, or mosaic mottling."
+          ],
+          "quality_metrics": {
+            "image_quality": "good",
+            "is_acceptable": true,
+            "blur_score": 522.7,
+            "brightness": 211.4,
+            "contrast": 68.9,
+            "issues": [],
+            "tips": []
+          }
+        }
+      },
+      {
+        "idx": 72,
+        "expected_label": "Finger_Millet___Healthy",
+        "use_crop_hint": false,
+        "top1_ok": true,
+        "uncertain": true,
+        "confused": false,
+        "predicted": {
+          "raw_observations": {
+            "leaf_shape": "blurred indistinct leaf outline",
+            "lesion_color": "colors smeared and unresolvable",
+            "lesion_texture_and_elevation": "cannot determine due to motion blur",
+            "pattern_location": "unresolvable due to out-of-focus blur"
+          },
+          "plant": "Finger Millet (Ragi)",
+          "health_status": "uncertain",
+          "condition": "Uncertain - Cannot Reliably Identify",
+          "possible_diagnosis": "Cannot reliably identify a single disease from this photo",
+          "issue_categories": [],
+          "visible_evidence": [
+            "Severe motion or focus blur prevents reliable inspection of lesion margins or texture."
+          ],
+          "assumptions": [
+            "Image quality is insufficient for reliable symptom identification."
+          ],
+          "differential": [
+            "Healthy",
+            "Smut",
+            "Downy Mildew"
+          ],
+          "image_quality": "good",
+          "is_confused": false,
+          "confidence": 0.7926,
+          "confidence_caveat": "Model confidence is a rough indicator, not a guaranteed clinical probability; consult KVK/agronomist before spraying.",
+          "top_candidates": [
+            {
+              "class_id": "Finger_Millet___Healthy",
+              "plant": "Finger Millet (Ragi)",
+              "condition": "Healthy",
+              "health_status": "healthy",
+              "probability": 0.7926
+            },
+            {
+              "class_id": "Finger_Millet___Smut",
+              "plant": "Finger Millet (Ragi)",
+              "condition": "Smut",
+              "health_status": "unhealthy",
+              "probability": 0.0247
+            },
+            {
+              "class_id": "Finger_Millet___Downy_Mildew",
+              "plant": "Finger Millet (Ragi)",
+              "condition": "Downy Mildew",
+              "health_status": "unhealthy",
+              "probability": 0.003
+            }
+          ],
+          "uncertainty_reason": "Highest candidate confidence (Healthy: 79%) is below the 70% certainty threshold.",
+          "recommended_capture": [
+            "Also photograph the leaf sheath, midrib, or lower stem/collar (and a split stem if wilting/rotting) to check for internal reddening or vascular browning."
+          ],
+          "quality_metrics": {
+            "image_quality": "good",
+            "is_acceptable": true,
+            "blur_score": 492.4,
+            "brightness": 57.8,
+            "contrast": 15.6,
+            "issues": [],
+            "tips": []
+          }
+        }
+      },
+      {
+        "idx": 73,
+        "expected_label": "Okra___Phyllosticta_Leaf_Spot",
+        "use_crop_hint": false,
+        "top1_ok": true,
+        "uncertain": true,
+        "confused": true,
+        "predicted": {
+          "raw_observations": {
+            "leaf_shape": "palmately 5-7 lobed serrated leaf",
+            "lesion_color": "reddish-purple to dark brown",
+            "lesion_texture_and_elevation": "flat to sunken dry necrotic lesions",
+            "pattern_location": "scattered discrete spots or blotches across the blade"
+          },
+          "plant": "Okra (Bhindi)",
+          "health_status": "uncertain",
+          "condition": "Uncertain (Phyllosticta Leaf Spot vs Healthy)",
+          "possible_diagnosis": "Confused between Phyllosticta Leaf Spot (37%) and Healthy (27%) \u2014 retake needed to separate them",
+          "issue_categories": [
+            "disease",
+            "fungal"
+          ],
+          "visible_evidence": [
+            "Circular tan-gray spots with reddish-purple borders"
+          ],
+          "assumptions": [
+            "Purple-bordered pale lesions indicate Phyllosticta infection."
+          ],
+          "differential": [
+            "Phyllosticta Leaf Spot",
+            "Healthy",
+            "Yellow Vein / Leaf Curl Virus"
+          ],
+          "image_quality": "good",
+          "is_confused": true,
+          "confidence": 0.3722,
+          "confidence_caveat": "Model confidence is a rough indicator, not a guaranteed clinical probability; consult KVK/agronomist before spraying.",
+          "top_candidates": [
+            {
+              "class_id": "Okra___Phyllosticta_Leaf_Spot",
+              "plant": "Okra (Bhindi)",
+              "condition": "Phyllosticta Leaf Spot",
+              "health_status": "unhealthy",
+              "probability": 0.3722
+            },
+            {
+              "class_id": "Okra___Healthy",
+              "plant": "Okra (Bhindi)",
+              "condition": "Healthy",
+              "health_status": "healthy",
+              "probability": 0.2719
+            },
+            {
+              "class_id": "Okra___Leaf_Curl_Virus",
+              "plant": "Okra (Bhindi)",
+              "condition": "Yellow Vein / Leaf Curl Virus",
+              "health_status": "unhealthy",
+              "probability": 0.0127
+            }
+          ],
+          "uncertainty_reason": "Top-2 diseases are too close in visual confidence: Phyllosticta Leaf Spot (37%) vs Healthy (27%).",
+          "recommended_capture": [
+            "Retake two sharp photos of the Okra (Bhindi) plant in bright diffuse daylight: one straight-on upper leaf close-up and one of the leaf underside."
+          ],
+          "quality_metrics": {
+            "image_quality": "good",
+            "is_acceptable": true,
+            "blur_score": 248.2,
+            "brightness": 128.0,
+            "contrast": 38.7,
+            "issues": [],
+            "tips": []
+          }
+        }
+      }
+    ]
+  },
+  "crop_hinted": {
+    "use_crop_hint": true,
+    "num_samples": 169,
+    "elapsed_sec": 1357.1,
+    "valid_json_rate": 1.0,
+    "vlm_valid_json_rate": 0.9704,
+    "vlm_raw_observations_first_rate": 0.9704,
+    "vlm_disease_accuracy": 0.929,
+    "plant_accuracy": 1.0,
+    "health_accuracy": 0.9941,
+    "disease_top1_accuracy": 0.9527,
+    "disease_top2_coverage": 0.9822,
+    "joint_exact_accuracy": 0.9527,
+    "confident_coverage": 0.929,
+    "selective_disease_accuracy": 0.9873,
+    "uncertain_rate": 0.071,
+    "confused_rate": 0.0178,
+    "per_crop": {
+      "Banana": {
+        "total": 3,
+        "disease_ok": 3,
+        "confident": 3,
+        "confident_ok": 3
+      },
+      "Bell Pepper": {
+        "total": 2,
+        "disease_ok": 2,
+        "confident": 2,
+        "confident_ok": 2
+      },
+      "Blackgram (Urad)": {
+        "total": 7,
+        "disease_ok": 7,
+        "confident": 6,
+        "confident_ok": 6
+      },
+      "Cauliflower": {
+        "total": 3,
+        "disease_ok": 3,
+        "confident": 3,
+        "confident_ok": 3
+      },
+      "Chilli": {
+        "total": 6,
+        "disease_ok": 6,
+        "confident": 6,
+        "confident_ok": 6
+      },
+      "Citrus (Orange/Mosambi)": {
+        "total": 6,
+        "disease_ok": 6,
+        "confident": 6,
+        "confident_ok": 6
+      },
+      "Corn (Maize)": {
+        "total": 4,
+        "disease_ok": 4,
+        "confident": 4,
+        "confident_ok": 4
+      },
+      "Cotton": {
+        "total": 10,
+        "disease_ok": 10,
+        "confident": 10,
+        "confident_ok": 10
+      },
+      "Cowpea (Chavli)": {
+        "total": 6,
+        "disease_ok": 6,
+        "confident": 5,
+        "confident_ok": 5
+      },
+      "Eggplant (Brinjal)": {
+        "total": 8,
+        "disease_ok": 8,
+        "confident": 8,
+        "confident_ok": 8
+      },
+      "Finger Millet (Ragi)": {
+        "total": 7,
+        "disease_ok": 7,
+        "confident": 7,
+        "confident_ok": 7
+      },
+      "Grape": {
+        "total": 7,
+        "disease_ok": 7,
+        "confident": 7,
+        "confident_ok": 7
+      },
+      "Groundnut (Peanut)": {
+        "total": 6,
+        "disease_ok": 6,
+        "confident": 6,
+        "confident_ok": 6
+      },
+      "Guava": {
+        "total": 5,
+        "disease_ok": 5,
+        "confident": 5,
+        "confident_ok": 5
+      },
+      "Mango": {
+        "total": 8,
+        "disease_ok": 8,
+        "confident": 8,
+        "confident_ok": 8
+      },
+      "Okra (Bhindi)": {
+        "total": 6,
+        "disease_ok": 6,
+        "confident": 5,
+        "confident_ok": 5
+      },
+      "Onion": {
+        "total": 4,
+        "disease_ok": 4,
+        "confident": 4,
+        "confident_ok": 4
+      },
+      "Papaya": {
+        "total": 8,
+        "disease_ok": 8,
+        "confident": 8,
+        "confident_ok": 8
+      },
+      "Pigeon Pea (Tur)": {
+        "total": 4,
+        "disease_ok": 3,
+        "confident": 3,
+        "confident_ok": 3
+      },
+      "Pomegranate": {
+        "total": 7,
+        "disease_ok": 7,
+        "confident": 7,
+        "confident_ok": 7
+      },
+      "Potato": {
+        "total": 8,
+        "disease_ok": 8,
+        "confident": 8,
+        "confident_ok": 8
+      },
+      "Rice": {
+        "total": 10,
+        "disease_ok": 7,
+        "confident": 6,
+        "confident_ok": 5
+      },
+      "Soybean": {
+        "total": 5,
+        "disease_ok": 5,
+        "confident": 5,
+        "confident_ok": 5
+      },
+      "Squash": {
+        "total": 1,
+        "disease_ok": 1,
+        "confident": 1,
+        "confident_ok": 1
+      },
+      "Sugarcane": {
+        "total": 13,
+        "disease_ok": 9,
+        "confident": 9,
+        "confident_ok": 8
+      },
+      "Tomato": {
+        "total": 10,
+        "disease_ok": 10,
+        "confident": 10,
+        "confident_ok": 10
+      },
+      "Turmeric": {
+        "total": 5,
+        "disease_ok": 5,
+        "confident": 5,
+        "confident_ok": 5
+      }
+    },
+    "previews": [
+      {
+        "idx": 0,
+        "expected_label": "Blackgram___Cercospora_Leaf_Spot",
+        "use_crop_hint": true,
+        "top1_ok": true,
+        "uncertain": false,
+        "confused": false,
+        "predicted": {
+          "raw_observations": {
+            "leaf_shape": "trifoliate legume leaf with narrower ovate-rhomboid leaflets",
+            "lesion_color": "brown to dark brown necrotic spots",
+            "lesion_texture_and_elevation": "flat to sunken dry necrotic lesions",
+            "pattern_location": "scattered discrete spots or blotches across the blade"
+          },
+          "plant": "Blackgram (Urad)",
+          "health_status": "unhealthy",
+          "condition": "Cercospora Leaf Spot",
+          "possible_diagnosis": "Possible Blackgram Cercospora leaf spot (Cercospora canescens)",
+          "issue_categories": [
+            "disease",
+            "fungal"
+          ],
+          "visible_evidence": [
+            "Circular brown spots with gray centers and reddish-brown margins"
+          ],
+          "assumptions": [
+            "Gray-centered circular spots indicate Cercospora leaf spot."
+          ],
+          "differential": [
+            "Insect / Pest Damage",
+            "Yellow Mosaic Virus"
+          ],
+          "image_quality": "good",
+          "is_confused": false,
+          "confidence": 0.9931,
+          "confidence_caveat": "Model confidence is a rough indicator, not a guaranteed probability; verify chemical dosages on product label or with local KVK.",
+          "top_candidates": [
+            {
+              "class_id": "Blackgram___Cercospora_Leaf_Spot",
+              "plant": "Blackgram (Urad)",
+              "condition": "Cercospora Leaf Spot",
+              "health_status": "unhealthy",
+              "probability": 0.9931
+            },
+            {
+              "class_id": "Blackgram___Insect_Damage",
+              "plant": "Blackgram (Urad)",
+              "condition": "Insect / Pest Damage",
+              "health_status": "unhealthy",
+              "probability": 0.0021
+            },
+            {
+              "class_id": "Blackgram___Yellow_Mosaic",
+              "plant": "Blackgram (Urad)",
+              "condition": "Yellow Mosaic Virus",
+              "health_status": "unhealthy",
+              "probability": 0.0015
+            }
+          ],
+          "uncertainty_reason": null,
+          "recommended_capture": [],
+          "quality_metrics": {
+            "image_quality": "good",
+            "is_acceptable": true,
+            "blur_score": 145.5,
+            "brightness": 231.4,
+            "contrast": 58.8,
+            "issues": [],
+            "tips": []
+          }
+        }
+      },
+      {
+        "idx": 1,
+        "expected_label": "Citrus___Greening",
+        "use_crop_hint": true,
+        "top1_ok": true,
+        "uncertain": false,
+        "confused": false,
+        "predicted": {
+          "raw_observations": {
+            "leaf_shape": "ovate glossy citrus leaf with winged petiole",
+            "lesion_color": "pale yellow to golden-yellow chlorosis",
+            "lesion_texture_and_elevation": "flat color change or mottling without deep necrosis",
+            "pattern_location": "strictly along veins, midrib, or interveinal bands"
+          },
+          "plant": "Citrus (Orange/Mosambi)",
+          "health_status": "unhealthy",
+          "condition": "Huanglongbing (Citrus Greening)",
+          "possible_diagnosis": "Possible Citrus greening / Huanglongbing (HLB)",
+          "issue_categories": [
+            "disease",
+            "bacterial",
+            "abnormal colouring"
+          ],
+          "visible_evidence": [
+            "Asymmetrical blotchy yellow mottling across leaf veins"
+          ],
+          "assumptions": [
+            "Asymmetric blotchy mottle suggests vascular HLB bacterial infection."
+          ],
+          "differential": [
+            "Black Spot",
+            "Healthy"
+          ],
+          "image_quality": "moderate",
+          "is_confused": false,
+          "confidence": 0.9784,
+          "confidence_caveat": "Model confidence is a rough indicator, not a guaranteed probability; verify chemical dosages on product label or with local KVK.",
+          "top_candidates": [
+            {
+              "class_id": "Citrus___Greening",
+              "plant": "Citrus (Orange/Mosambi)",
+              "condition": "Huanglongbing (Citrus Greening)",
+              "health_status": "unhealthy",
+              "probability": 0.9784
+            },
+            {
+              "class_id": "Citrus___Black_Spot",
+              "plant": "Citrus (Orange/Mosambi)",
+              "condition": "Black Spot",
+              "health_status": "unhealthy",
+              "probability": 0.0169
+            },
+            {
+              "class_id": "Citrus___Healthy",
+              "plant": "Citrus (Orange/Mosambi)",
+              "condition": "Healthy",
+              "health_status": "healthy",
+              "probability": 0.0016
+            }
+          ],
+          "uncertainty_reason": null,
+          "recommended_capture": [],
+          "quality_metrics": {
+            "image_quality": "moderate",
+            "is_acceptable": true,
+            "blur_score": 39.3,
+            "brightness": 129.1,
+            "contrast": 36.5,
+            "issues": [],
+            "tips": []
+          }
+        }
+      },
+      {
+        "idx": 2,
+        "expected_label": "Tomato___Mosaic_Virus",
+        "use_crop_hint": true,
+        "top1_ok": true,
+        "uncertain": false,
+        "confused": false,
+        "predicted": {
+          "raw_observations": {
+            "leaf_shape": "pinnately compound deeply serrated tomato leaflets",
+            "lesion_color": "pale yellow to golden-yellow chlorosis",
+            "lesion_texture_and_elevation": "flat color change or mottling without deep necrosis",
+            "pattern_location": "scattered discrete spots or blotches across the blade"
+          },
+          "plant": "Tomato",
+          "health_status": "unhealthy",
+          "condition": "Tomato Mosaic Virus",
+          "possible_diagnosis": "Possible Tomato mosaic virus (ToMV)",
+          "issue_categories": [
+            "disease",
+            "viral",
+            "abnormal colouring"
+          ],
+          "visible_evidence": [
+            "Mottled light-green and dark-green mosaic pattern with slight distortion"
+          ],
+          "assumptions": [
+            "Light/dark green mottling suggests viral mosaic infection."
+          ],
+          "differential": [
+            "Spider Mites (Two-spotted spider mite)",
+            "Tomato Yellow Leaf Curl Virus"
+          ],
+          "image_quality": "good",
+          "is_confused": false,
+          "confidence": 0.9882,
+          "confidence_caveat": "Model confidence is a rough indicator, not a guaranteed probability; verify chemical dosages on product label or with local KVK.",
+          "top_candidates": [
+            {
+              "class_id": "Tomato___Mosaic_Virus",
+              "plant": "Tomato",
+              "condition": "Tomato Mosaic Virus",
+              "health_status": "unhealthy",
+              "probability": 0.9882
+            },
+            {
+              "class_id": "Tomato___Spider_Mites",
+              "plant": "Tomato",
+              "condition": "Spider Mites (Two-spotted spider mite)",
+              "health_status": "unhealthy",
+              "probability": 0.0031
+            },
+            {
+              "class_id": "Tomato___Yellow_Leaf_Curl_Virus",
+              "plant": "Tomato",
+              "condition": "Tomato Yellow Leaf Curl Virus",
+              "health_status": "unhealthy",
+              "probability": 0.0017
+            }
+          ],
+          "uncertainty_reason": null,
+          "recommended_capture": [],
+          "quality_metrics": {
+            "image_quality": "good",
+            "is_acceptable": true,
+            "blur_score": 5238.7,
+            "brightness": 129.0,
+            "contrast": 41.0,
+            "issues": [],
+            "tips": []
+          }
+        }
+      },
+      {
+        "idx": 3,
+        "expected_label": "Grape___Bacterial_Leaf_Spot",
+        "use_crop_hint": true,
+        "top1_ok": true,
+        "uncertain": false,
+        "confused": false,
+        "predicted": {
+          "raw_observations": {
+            "leaf_shape": "palmately lobed serrated grapevine leaf",
+            "lesion_color": "brown necrotic lesions with yellow halos",
+            "lesion_texture_and_elevation": "water-soaked margin turning dark necrotic",
+            "pattern_location": "scattered discrete spots or blotches across the blade"
+          },
+          "plant": "Grape",
+          "health_status": "unhealthy",
+          "condition": "Bacterial Leaf Spot",
+          "possible_diagnosis": "Possible Grape bacterial leaf spot (Xanthomonas / Pseudomonas)",
+          "issue_categories": [
+            "disease",
+            "bacterial"
+          ],
+          "visible_evidence": [
+            "Small angular dark brown spots often surrounded by chlorotic borders"
+          ],
+          "assumptions": [
+            "Angular necrotic spotting suggests bacterial leaf spot."
+          ],
+          "differential": [
+            "Leaf blight (Isariopsis Leaf Spot)",
+            "Healthy"
+          ],
+          "image_quality": "good",
+          "is_confused": false,
+          "confidence": 0.9939,
+          "confidence_caveat": "Model confidence is a rough indicator, not a guaranteed probability; verify chemical dosages on product label or with local KVK.",
+          "top_candidates": [
+            {
+              "class_id": "Grape___Bacterial_Leaf_Spot",
+              "plant": "Grape",
+              "condition": "Bacterial Leaf Spot",
+              "health_status": "unhealthy",
+              "probability": 0.9939
+            },
+            {
+              "class_id": "Grape___Leaf_Blight",
+              "plant": "Grape",
+              "condition": "Leaf blight (Isariopsis Leaf Spot)",
+              "health_status": "unhealthy",
+              "probability": 0.0017
+            },
+            {
+              "class_id": "Grape___Healthy",
+              "plant": "Grape",
+              "condition": "Healthy",
+              "health_status": "healthy",
+              "probability": 0.0012
+            }
+          ],
+          "uncertainty_reason": null,
+          "recommended_capture": [],
+          "quality_metrics": {
+            "image_quality": "good",
+            "is_acceptable": true,
+            "blur_score": 342.9,
+            "brightness": 140.7,
+            "contrast": 43.2,
+            "issues": [],
+            "tips": []
+          }
+        }
+      },
+      {
+        "idx": 4,
+        "expected_label": "Finger_Millet___Blast",
+        "use_crop_hint": true,
+        "top1_ok": true,
+        "uncertain": false,
+        "confused": false,
+        "predicted": {
+          "raw_observations": {
+            "leaf_shape": "narrow linear grass-like monocot blade",
+            "lesion_color": "brown to dark brown necrotic spots",
+            "lesion_texture_and_elevation": "flat to sunken dry necrotic lesions",
+            "pattern_location": "scattered discrete spots or blotches across the blade"
+          },
+          "plant": "Finger Millet (Ragi)",
+          "health_status": "unhealthy",
+          "condition": "Blast",
+          "possible_diagnosis": "Possible Finger millet blast (Pyricularia grisea)",
+          "issue_categories": [
+            "disease",
+            "fungal"
+          ],
+          "visible_evidence": [
+            "Spindle-shaped lesions with grayish centers and brown margins"
+          ],
+          "assumptions": [
+            "Spindle lesions on millet foliage indicate Pyricularia blast."
+          ],
+          "differential": [
+            "Mottle Virus",
+            "Rust"
+          ],
+          "image_quality": "good",
+          "is_confused": false,
+          "confidence": 0.9928,
+          "confidence_caveat": "Model confidence is a rough indicator, not a guaranteed probability; verify chemical dosages on product label or with local KVK.",
+          "top_candidates": [
+            {
+              "class_id": "Finger_Millet___Blast",
+              "plant": "Finger Millet (Ragi)",
+              "condition": "Blast",
+              "health_status": "unhealthy",
+              "probability": 0.9928
+            },
+            {
+              "class_id": "Finger_Millet___Mottle",
+              "plant": "Finger Millet (Ragi)",
+              "condition": "Mottle Virus",
+              "health_status": "unhealthy",
+              "probability": 0.0022
+            },
+            {
+              "class_id": "Finger_Millet___Rust",
+              "plant": "Finger Millet (Ragi)",
+              "condition": "Rust",
+              "health_status": "unhealthy",
+              "probability": 0.0013
+            }
+          ],
+          "uncertainty_reason": null,
+          "recommended_capture": [],
+          "quality_metrics": {
+            "image_quality": "good",
+            "is_acceptable": true,
+            "blur_score": 220.7,
+            "brightness": 98.6,
+            "contrast": 29.9,
+            "issues": [],
+            "tips": []
+          }
+        }
+      },
+      {
+        "idx": 5,
+        "expected_label": "Cowpea___Mosaic_Virus",
+        "use_crop_hint": true,
+        "top1_ok": true,
+        "uncertain": false,
+        "confused": false,
+        "predicted": {
+          "raw_observations": {
+            "leaf_shape": "trifoliate legume leaf with three ovate leaflets",
+            "lesion_color": "pale yellow to golden-yellow chlorosis",
+            "lesion_texture_and_elevation": "flat color change or mottling without deep necrosis",
+            "pattern_location": "scattered discrete spots or blotches across the blade"
+          },
+          "plant": "Cowpea (Chavli)",
+          "health_status": "unhealthy",
+          "condition": "Mosaic Virus",
+          "possible_diagnosis": "Possible Cowpea mosaic viral disease",
+          "issue_categories": [
+            "disease",
+            "viral",
+            "abnormal colouring"
+          ],
+          "visible_evidence": [
+            "Yellow-green mosaic mottling and puckered deformed leaflets"
+          ],
+          "assumptions": [
+            "Mottling and distortion indicate aphid-borne cowpea mosaic virus."
+          ],
+          "differential": [
+            "Rust",
+            "Bacterial Wilt"
+          ],
+          "image_quality": "good",
+          "is_confused": false,
+          "confidence": 0.9957,
+          "confidence_caveat": "Model confidence is a rough indicator, not a guaranteed probability; verify chemical dosages on product label or with local KVK.",
+          "top_candidates": [
+            {
+              "class_id": "Cowpea___Mosaic_Virus",
+              "plant": "Cowpea (Chavli)",
+              "condition": "Mosaic Virus",
+              "health_status": "unhealthy",
+              "probability": 0.9957
+            },
+            {
+              "class_id": "Cowpea___Rust",
+              "plant": "Cowpea (Chavli)",
+              "condition": "Rust",
+              "health_status": "unhealthy",
+              "probability": 0.0011
+            },
+            {
+              "class_id": "Cowpea___Bacterial_Wilt",
+              "plant": "Cowpea (Chavli)",
+              "condition": "Bacterial Wilt",
+              "health_status": "unhealthy",
+              "probability": 0.001
+            }
+          ],
+          "uncertainty_reason": null,
+          "recommended_capture": [],
+          "quality_metrics": {
+            "image_quality": "good",
+            "is_acceptable": true,
+            "blur_score": 57.8,
+            "brightness": 62.8,
+            "contrast": 14.0,
+            "issues": [],
+            "tips": []
+          }
+        }
+      },
+      {
+        "idx": 6,
+        "expected_label": "Pomegranate___Fruit_Borer",
+        "use_crop_hint": true,
+        "top1_ok": true,
+        "uncertain": false,
+        "confused": false,
+        "predicted": {
+          "raw_observations": {
+            "leaf_shape": "small narrow glossy oblong leaf or smooth leathery fruit rind",
+            "lesion_color": "brown to dark brown necrotic spots",
+            "lesion_texture_and_elevation": "physical chewing holes, cuts, or rolled/webbed tissue",
+            "pattern_location": "scattered discrete spots or blotches across the blade"
+          },
+          "plant": "Pomegranate",
+          "health_status": "unhealthy",
+          "condition": "Fruit Borer (Carob Moth)",
+          "possible_diagnosis": "Possible Pomegranate fruit borer / Hypothenar beetle",
+          "issue_categories": [
+            "pest damage",
+            "physical damage"
+          ],
+          "visible_evidence": [
+            "Bore holes, frass, and internal rotting on pomegranate fruit"
+          ],
+          "assumptions": [
+            "Entry holes and larval frass indicate borer pest damage."
+          ],
+          "differential": [
+            "Anthracnose",
+            "Bacterial Blight (Telya)"
+          ],
+          "image_quality": "moderate",
+          "is_confused": false,
+          "confidence": 0.9898,
+          "confidence_caveat": "Model confidence is a rough indicator, not a guaranteed probability; verify chemical dosages on product label or with local KVK.",
+          "top_candidates": [
+            {
+              "class_id": "Pomegranate___Fruit_Borer",
+              "plant": "Pomegranate",
+              "condition": "Fruit Borer (Carob Moth)",
+              "health_status": "unhealthy",
+              "probability": 0.9898
+            },
+            {
+              "class_id": "Pomegranate___Anthracnose",
+              "plant": "Pomegranate",
+              "condition": "Anthracnose",
+              "health_status": "unhealthy",
+              "probability": 0.0065
+            },
+            {
+              "class_id": "Pomegranate___Bacterial_Blight",
+              "plant": "Pomegranate",
+              "condition": "Bacterial Blight (Telya)",
+              "health_status": "unhealthy",
+              "probability": 0.0013
+            }
+          ],
+          "uncertainty_reason": null,
+          "recommended_capture": [],
+          "quality_metrics": {
+            "image_quality": "moderate",
+            "is_acceptable": true,
+            "blur_score": 29.2,
+            "brightness": 82.1,
+            "contrast": 31.4,
+            "issues": [],
+            "tips": []
+          }
+        }
+      },
+      {
+        "idx": 7,
+        "expected_label": "Chilli___Powdery_Mildew",
+        "use_crop_hint": true,
+        "top1_ok": true,
+        "uncertain": false,
+        "confused": false,
+        "predicted": {
+          "raw_observations": {
+            "leaf_shape": "small glossy lance-shaped pointed leaf",
+            "lesion_color": "white powdery or waxy patches",
+            "lesion_texture_and_elevation": "superficial powdery or velvety surface film",
+            "pattern_location": "scattered discrete spots or blotches across the blade"
+          },
+          "plant": "Chilli",
+          "health_status": "unhealthy",
+          "condition": "Powdery Mildew",
+          "possible_diagnosis": "Possible Chilli powdery mildew (Leveillula taurica)",
+          "issue_categories": [
+            "disease",
+            "fungal"
+          ],
+          "visible_evidence": [
+            "White powdery fungal patches on leaf surfaces with mild chlorosis"
+          ],
+          "assumptions": [
+            "White powdery coating indicates powdery mildew fungus."
+          ],
+          "differential": [
+            "Chilli Leaf Curl Virus",
+            "Healthy"
+          ],
+          "image_quality": "good",
+          "is_confused": false,
+          "confidence": 0.9945,
+          "confidence_caveat": "Model confidence is a rough indicator, not a guaranteed probability; verify chemical dosages on product label or with local KVK.",
+          "top_candidates": [
+            {
+              "class_id": "Chilli___Powdery_Mildew",
+              "plant": "Chilli",
+              "condition": "Powdery Mildew",
+              "health_status": "unhealthy",
+              "probability": 0.9945
+            },
+            {
+              "class_id": "Chilli___Leaf_Curl_Virus",
+              "plant": "Chilli",
+              "condition": "Chilli Leaf Curl Virus",
+              "health_status": "unhealthy",
+              "probability": 0.0015
+            },
+            {
+              "class_id": "Chilli___Healthy",
+              "plant": "Chilli",
+              "condition": "Healthy",
+              "health_status": "healthy",
+              "probability": 0.0015
+            }
+          ],
+          "uncertainty_reason": null,
+          "recommended_capture": [],
+          "quality_metrics": {
+            "image_quality": "good",
+            "is_acceptable": true,
+            "blur_score": 72.1,
+            "brightness": 118.2,
+            "contrast": 40.7,
+            "issues": [],
+            "tips": []
+          }
+        }
+      },
+      {
+        "idx": 8,
+        "expected_label": "Potato___Healthy",
+        "use_crop_hint": true,
+        "top1_ok": true,
+        "uncertain": false,
+        "confused": false,
+        "predicted": {
+          "raw_observations": {
+            "leaf_shape": "pinnately compound leaf with rounded-ovate leaflets",
+            "lesion_color": "none (uniform green)",
+            "lesion_texture_and_elevation": "healthy uniform lamina",
+            "pattern_location": "none (uniform green)"
+          },
+          "plant": "Potato",
+          "health_status": "healthy",
+          "condition": "Healthy",
+          "possible_diagnosis": "Healthy Potato leaf with no visible disease symptoms",
+          "issue_categories": [],
+          "visible_evidence": [
+            "Uniformly green potato leaflet without necrotic rings, blight, or virus mottling"
+          ],
+          "assumptions": [],
+          "differential": [
+            "Insect / Pest Damage",
+            "Fungal Leaf Spot / Blight"
+          ],
+          "image_quality": "good",
+          "is_confused": false,
+          "confidence": 0.9854,
+          "confidence_caveat": "Model confidence is a rough indicator, not a guaranteed probability; verify chemical dosages on product label or with local KVK.",
+          "top_candidates": [
+            {
+              "class_id": "Potato___Healthy",
+              "plant": "Potato",
+              "condition": "Healthy",
+              "health_status": "healthy",
+              "probability": 0.9854
+            },
+            {
+              "class_id": "Potato___Pest_Damage",
+              "plant": "Potato",
+              "condition": "Insect / Pest Damage",
+              "health_status": "unhealthy",
+              "probability": 0.0043
+            },
+            {
+              "class_id": "Potato___Fungal_Blight",
+              "plant": "Potato",
+              "condition": "Fungal Leaf Spot / Blight",
+              "health_status": "unhealthy",
+              "probability": 0.0029
+            }
+          ],
+          "uncertainty_reason": null,
+          "recommended_capture": [],
+          "quality_metrics": {
+            "image_quality": "good",
+            "is_acceptable": true,
+            "blur_score": 439.3,
+            "brightness": 121.1,
+            "contrast": 34.0,
+            "issues": [],
+            "tips": []
+          }
+        }
+      },
+      {
+        "idx": 9,
+        "expected_label": "Soybean___Septoria_Brown_Spot",
+        "use_crop_hint": true,
+        "top1_ok": true,
+        "uncertain": false,
+        "confused": false,
+        "predicted": {
+          "raw_observations": {
+            "leaf_shape": "trifoliate legume leaf with broad ovate leaflets",
+            "lesion_color": "reddish-brown to orange-rust",
+            "lesion_texture_and_elevation": "raised 3D bumps, galls, corky scabs, or pustules",
+            "pattern_location": "scattered discrete spots or blotches across the blade"
+          },
+          "plant": "Soybean",
+          "health_status": "unhealthy",
+          "condition": "Septoria Brown Spot",
+          "possible_diagnosis": "Possible Soybean Septoria brown spot (Septoria glycines)",
+          "issue_categories": [
+            "disease",
+            "fungal"
+          ],
+          "visible_evidence": [
+            "Irregular dark brown specks coalescing into rusty blotches with yellowing"
+          ],
+          "assumptions": [
+            "Irregular clustered brown spots indicate Septoria glycines."
+          ],
+          "differential": [
+            "Vein Necrosis",
+            "Dry Leaf / Leaf Scorch"
+          ],
+          "image_quality": "good",
+          "is_confused": false,
+          "confidence": 0.989,
+          "confidence_caveat": "Model confidence is a rough indicator, not a guaranteed probability; verify chemical dosages on product label or with local KVK.",
+          "top_candidates": [
+            {
+              "class_id": "Soybean___Septoria_Brown_Spot",
+              "plant": "Soybean",
+              "condition": "Septoria Brown Spot",
+              "health_status": "unhealthy",
+              "probability": 0.989
+            },
+            {
+              "class_id": "Soybean___Vein_Necrosis",
+              "plant": "Soybean",
+              "condition": "Vein Necrosis",
+              "health_status": "unhealthy",
+              "probability": 0.0065
+            },
+            {
+              "class_id": "Soybean___Dry_Leaf",
+              "plant": "Soybean",
+              "condition": "Dry Leaf / Leaf Scorch",
+              "health_status": "unhealthy",
+              "probability": 0.0029
+            }
+          ],
+          "uncertainty_reason": null,
+          "recommended_capture": [],
+          "quality_metrics": {
+            "image_quality": "good",
+            "is_acceptable": true,
+            "blur_score": 351.7,
+            "brightness": 143.5,
+            "contrast": 51.2,
+            "issues": [],
+            "tips": []
+          }
+        }
+      },
+      {
+        "idx": 26,
+        "expected_label": "Rice___Leaf_Folder",
+        "use_crop_hint": true,
+        "top1_ok": true,
+        "uncertain": true,
+        "confused": false,
+        "predicted": {
+          "raw_observations": {
+            "leaf_shape": "unresolvable due to poor image quality",
+            "lesion_color": "cannot determine reliably",
+            "lesion_texture_and_elevation": "cannot determine reliably",
+            "pattern_location": "unresolvable"
+          },
+          "plant": "Rice",
+          "health_status": "uncertain",
+          "condition": "Uncertain - Poor Image Quality",
+          "possible_diagnosis": "Cannot reliably diagnose (overexposed / washed out). Please retake the photo.",
+          "issue_categories": [],
+          "visible_evidence": [
+            "Image quality check flagged: overexposed / washed out."
+          ],
+          "assumptions": [
+            "Poor image sharpness or exposure prevents trustworthy visual diagnosis."
+          ],
+          "differential": [
+            "Rice Leaffolder",
+            "Rice Stripe / Bacterial Streak"
+          ],
+          "image_quality": "poor",
+          "is_confused": false,
+          "confidence": 0.9481,
+          "confidence_caveat": "Calibrated rough indicator only; photo retake required.",
+          "top_candidates": [
+            {
+              "class_id": "Rice___Leaf_Folder",
+              "plant": "Rice",
+              "condition": "Rice Leaffolder",
+              "health_status": "unhealthy",
+              "probability": 0.9481
+            },
+            {
+              "class_id": "Rice___Stripe_Disease",
+              "plant": "Rice",
+              "condition": "Rice Stripe / Bacterial Streak",
+              "health_status": "unhealthy",
+              "probability": 0.0202
+            },
+            {
+              "class_id": "Rice___Insect_Damage",
+              "plant": "Rice",
+              "condition": "Insect / Pest Damage",
+              "health_status": "unhealthy",
+              "probability": 0.0148
+            }
+          ],
+          "uncertainty_reason": "Image quality failed pre-check (overexposed / washed out).",
+          "recommended_capture": [
+            "Avoid harsh direct midday glare; shade the leaf slightly so spot colors and margins remain clear."
+          ],
+          "quality_metrics": {
+            "image_quality": "poor",
+            "is_acceptable": false,
+            "blur_score": 94.9,
+            "brightness": 250.8,
+            "contrast": 25.9,
+            "issues": [
+              "overexposed / washed out"
+            ],
+            "tips": [
+              "Avoid harsh direct midday glare; shade the leaf slightly so spot colors and margins remain clear."
+            ]
+          }
+        }
+      },
+      {
+        "idx": 28,
+        "expected_label": "Sugarcane___Brown_Rust",
+        "use_crop_hint": true,
+        "top1_ok": false,
+        "uncertain": true,
+        "confused": true,
+        "predicted": {
+          "raw_observations": {
+            "leaf_shape": "long narrow strap-like monocot blade with prominent central midrib",
+            "lesion_color": "pale yellow to golden-yellow chlorosis",
+            "lesion_texture_and_elevation": "flat color change or mottling without deep necrosis",
+            "pattern_location": "strictly along veins, midrib, or interveinal bands"
+          },
+          "plant": "Sugarcane",
+          "health_status": "uncertain",
+          "condition": "Uncertain (Banded Chlorosis vs Brown Rust)",
+          "possible_diagnosis": "Confused between Banded Chlorosis (51%) and Brown Rust (47%) \u2014 retake needed to separate them",
+          "issue_categories": [
+            "environmental stress",
+            "abnormal colouring"
+          ],
+          "visible_evidence": [
+            "Transverse chlorotic bands across the sugarcane leaf blade"
+          ],
+          "assumptions": [
+            "Temperature or cold-shock stress can produce banded leaf chlorosis."
+          ],
+          "differential": [
+            "Banded Chlorosis",
+            "Brown Rust",
+            "Viral Disease"
+          ],
+          "image_quality": "good",
+          "is_confused": true,
+          "confidence": 0.507,
+          "confidence_caveat": "Model confidence is a rough indicator, not a guaranteed clinical probability; consult KVK/agronomist before spraying.",
+          "top_candidates": [
+            {
+              "class_id": "Sugarcane___Banded_Chlorosis",
+              "plant": "Sugarcane",
+              "condition": "Banded Chlorosis",
+              "health_status": "unhealthy",
+              "probability": 0.507
+            },
+            {
+              "class_id": "Sugarcane___Brown_Rust",
+              "plant": "Sugarcane",
+              "condition": "Brown Rust",
+              "health_status": "unhealthy",
+              "probability": 0.4687
+            },
+            {
+              "class_id": "Sugarcane___Viral_Disease",
+              "plant": "Sugarcane",
+              "condition": "Viral Disease",
+              "health_status": "unhealthy",
+              "probability": 0.0075
+            }
+          ],
+          "uncertainty_reason": "Top-2 diseases are too close in visual confidence: Banded Chlorosis (51%) vs Brown Rust (47%).",
+          "recommended_capture": [
+            "Take a clear photo of the UNDERSIDE (backside) of the leaf to show mold, rust pustules, webbing, or sucking pests.",
+            "Capture the top growing shoot and youngest emerging leaves from a 45\u00b0 angle in even daylight to show curling, vein clearing, or mosaic mottling."
+          ],
+          "quality_metrics": {
+            "image_quality": "good",
+            "is_acceptable": true,
+            "blur_score": 94.4,
+            "brightness": 172.6,
+            "contrast": 22.7,
+            "issues": [],
+            "tips": []
+          }
+        }
+      },
+      {
+        "idx": 31,
+        "expected_label": "Blackgram___Insect_Damage",
+        "use_crop_hint": true,
+        "top1_ok": true,
+        "uncertain": true,
+        "confused": false,
+        "predicted": {
+          "raw_observations": {
+            "leaf_shape": "unresolvable due to poor image quality",
+            "lesion_color": "cannot determine reliably",
+            "lesion_texture_and_elevation": "cannot determine reliably",
+            "pattern_location": "unresolvable"
+          },
+          "plant": "Blackgram (Urad)",
+          "health_status": "uncertain",
+          "condition": "Uncertain - Poor Image Quality",
+          "possible_diagnosis": "Cannot reliably diagnose (overexposed / washed out). Please retake the photo.",
+          "issue_categories": [],
+          "visible_evidence": [
+            "Image quality check flagged: overexposed / washed out."
+          ],
+          "assumptions": [
+            "Poor image sharpness or exposure prevents trustworthy visual diagnosis."
+          ],
+          "differential": [
+            "Insect / Pest Damage",
+            "Anthracnose"
+          ],
+          "image_quality": "poor",
+          "is_confused": false,
+          "confidence": 0.9937,
+          "confidence_caveat": "Calibrated rough indicator only; photo retake required.",
+          "top_candidates": [
+            {
+              "class_id": "Blackgram___Insect_Damage",
+              "plant": "Blackgram (Urad)",
+              "condition": "Insect / Pest Damage",
+              "health_status": "unhealthy",
+              "probability": 0.9937
+            },
+            {
+              "class_id": "Blackgram___Anthracnose",
+              "plant": "Blackgram (Urad)",
+              "condition": "Anthracnose",
+              "health_status": "unhealthy",
+              "probability": 0.0014
+            },
+            {
+              "class_id": "Blackgram___Powdery_Mildew",
+              "plant": "Blackgram (Urad)",
+              "condition": "Powdery Mildew",
+              "health_status": "unhealthy",
+              "probability": 0.0013
+            }
+          ],
+          "uncertainty_reason": "Image quality failed pre-check (overexposed / washed out).",
+          "recommended_capture": [
+            "Avoid harsh direct midday glare; shade the leaf slightly so spot colors and margins remain clear.",
+            "Take a sharp close-up (10\u201315 cm away) of 1\u20132 individual lesions at a slight 30\u00b0 side angle to distinguish flat/concentric rings from raised warts or corky scabs."
+          ],
+          "quality_metrics": {
+            "image_quality": "poor",
+            "is_acceptable": false,
+            "blur_score": 201.5,
+            "brightness": 243.7,
+            "contrast": 34.1,
+            "issues": [
+              "overexposed / washed out"
+            ],
+            "tips": [
+              "Avoid harsh direct midday glare; shade the leaf slightly so spot colors and margins remain clear."
+            ]
+          }
+        }
+      },
+      {
+        "idx": 41,
+        "expected_label": "Cowpea___Bacterial_Wilt",
+        "use_crop_hint": true,
+        "top1_ok": true,
+        "uncertain": true,
+        "confused": false,
+        "predicted": {
+          "raw_observations": {
+            "leaf_shape": "unresolvable due to poor image quality",
+            "lesion_color": "cannot determine reliably",
+            "lesion_texture_and_elevation": "cannot determine reliably",
+            "pattern_location": "unresolvable"
+          },
+          "plant": "Cowpea (Chavli)",
+          "health_status": "uncertain",
+          "condition": "Uncertain - Poor Image Quality",
+          "possible_diagnosis": "Cannot reliably diagnose (too dark / underexposed). Please retake the photo.",
+          "issue_categories": [],
+          "visible_evidence": [
+            "Image quality check flagged: too dark / underexposed."
+          ],
+          "assumptions": [
+            "Poor image sharpness or exposure prevents trustworthy visual diagnosis."
+          ],
+          "differential": [
+            "Bacterial Wilt",
+            "Septoria Leaf Spot"
+          ],
+          "image_quality": "poor",
+          "is_confused": false,
+          "confidence": 0.9958,
+          "confidence_caveat": "Calibrated rough indicator only; photo retake required.",
+          "top_candidates": [
+            {
+              "class_id": "Cowpea___Bacterial_Wilt",
+              "plant": "Cowpea (Chavli)",
+              "condition": "Bacterial Wilt",
+              "health_status": "unhealthy",
+              "probability": 0.9958
+            },
+            {
+              "class_id": "Cowpea___Septoria_Leaf_Spot",
+              "plant": "Cowpea (Chavli)",
+              "condition": "Septoria Leaf Spot",
+              "health_status": "unhealthy",
+              "probability": 0.0011
+            },
+            {
+              "class_id": "Cowpea___Blight",
+              "plant": "Cowpea (Chavli)",
+              "condition": "Leaf Blight",
+              "health_status": "unhealthy",
+              "probability": 0.001
+            }
+          ],
+          "uncertainty_reason": "Image quality failed pre-check (too dark / underexposed).",
+          "recommended_capture": [
+            "Take the photo in brighter indirect daylight without heavy shadow blocking the leaf.",
+            "Take a sharp close-up (10\u201315 cm away) of 1\u20132 individual lesions at a slight 30\u00b0 side angle to distinguish flat/concentric rings from raised warts or corky scabs.",
+            "Also photograph the leaf sheath, midrib, or lower stem/collar (and a split stem if wilting/rotting) to check for internal reddening or vascular browning."
+          ],
+          "quality_metrics": {
+            "image_quality": "poor",
+            "is_acceptable": false,
+            "blur_score": 185.1,
+            "brightness": 29.3,
+            "contrast": 27.0,
+            "issues": [
+              "too dark / underexposed"
+            ],
+            "tips": [
+              "Take the photo in brighter indirect daylight without heavy shadow blocking the leaf."
+            ]
+          }
+        }
+      },
+      {
+        "idx": 48,
+        "expected_label": "Rice___Sheath_Blight",
+        "use_crop_hint": true,
+        "top1_ok": false,
+        "uncertain": true,
+        "confused": false,
+        "predicted": {
+          "raw_observations": {
+            "leaf_shape": "long narrow linear grass blade with parallel venation",
+            "lesion_color": "reddish-brown to orange-rust",
+            "lesion_texture_and_elevation": "flat color change or mottling without deep necrosis",
+            "pattern_location": "strictly along veins, midrib, or interveinal bands"
+          },
+          "plant": "Rice",
+          "health_status": "uncertain",
+          "condition": "Uncertain - Cannot Reliably Identify",
+          "possible_diagnosis": "Cannot reliably identify a single disease from this photo",
+          "issue_categories": [
+            "disease",
+            "viral",
+            "abnormal colouring"
+          ],
+          "visible_evidence": [
+            "Interveinal chlorotic mottling turning reddish-brown with slight upward lifting"
+          ],
+          "assumptions": [
+            "Reddish-brown interveinal scorch suggests viral tungro."
+          ],
+          "differential": [
+            "Tungro Virus",
+            "Rice Blast",
+            "Leaf Scald"
+          ],
+          "image_quality": "good",
+          "is_confused": false,
+          "confidence": 0.5694,
+          "confidence_caveat": "Model confidence is a rough indicator, not a guaranteed clinical probability; consult KVK/agronomist before spraying.",
+          "top_candidates": [
+            {
+              "class_id": "Rice___Tungro",
+              "plant": "Rice",
+              "condition": "Tungro Virus",
+              "health_status": "unhealthy",
+              "probability": 0.5694
+            },
+            {
+              "class_id": "Rice___Blast",
+              "plant": "Rice",
+              "condition": "Rice Blast",
+              "health_status": "unhealthy",
+              "probability": 0.3038
+            },
+            {
+              "class_id": "Rice___Leaf_Scald",
+              "plant": "Rice",
+              "condition": "Leaf Scald",
+              "health_status": "unhealthy",
+              "probability": 0.0456
+            }
+          ],
+          "uncertainty_reason": "Highest candidate confidence (Tungro Virus: 57%) is below the 70% certainty threshold.",
+          "recommended_capture": [
+            "Take a sharp close-up (10\u201315 cm away) of 1\u20132 individual lesions at a slight 30\u00b0 side angle to distinguish flat/concentric rings from raised warts or corky scabs.",
+            "Capture the top growing shoot and youngest emerging leaves from a 45\u00b0 angle in even daylight to show curling, vein clearing, or mosaic mottling."
+          ],
+          "quality_metrics": {
+            "image_quality": "good",
+            "is_acceptable": true,
+            "blur_score": 1096.4,
+            "brightness": 138.1,
+            "contrast": 35.2,
+            "issues": [],
+            "tips": []
+          }
+        }
+      },
+      {
+        "idx": 73,
+        "expected_label": "Okra___Phyllosticta_Leaf_Spot",
+        "use_crop_hint": true,
+        "top1_ok": true,
+        "uncertain": true,
+        "confused": true,
+        "predicted": {
+          "raw_observations": {
+            "leaf_shape": "palmately 5-7 lobed serrated leaf",
+            "lesion_color": "reddish-purple to dark brown",
+            "lesion_texture_and_elevation": "flat to sunken dry necrotic lesions",
+            "pattern_location": "scattered discrete spots or blotches across the blade"
+          },
+          "plant": "Okra (Bhindi)",
+          "health_status": "uncertain",
+          "condition": "Uncertain (Phyllosticta Leaf Spot vs Healthy)",
+          "possible_diagnosis": "Confused between Phyllosticta Leaf Spot (55%) and Healthy (40%) \u2014 retake needed to separate them",
+          "issue_categories": [
+            "disease",
+            "fungal"
+          ],
+          "visible_evidence": [
+            "Small angular dark brown to reddish-brown spots on the leaf"
+          ],
+          "assumptions": [
+            "Angular dark spots suggest Phyllosticta infection."
+          ],
+          "differential": [
+            "Phyllosticta Leaf Spot",
+            "Healthy",
+            "Yellow Vein / Leaf Curl Virus"
+          ],
+          "image_quality": "good",
+          "is_confused": true,
+          "confidence": 0.553,
+          "confidence_caveat": "Model confidence is a rough indicator, not a guaranteed clinical probability; consult KVK/agronomist before spraying.",
+          "top_candidates": [
+            {
+              "class_id": "Okra___Phyllosticta_Leaf_Spot",
+              "plant": "Okra (Bhindi)",
+              "condition": "Phyllosticta Leaf Spot",
+              "health_status": "unhealthy",
+              "probability": 0.553
+            },
+            {
+              "class_id": "Okra___Healthy",
+              "plant": "Okra (Bhindi)",
+              "condition": "Healthy",
+              "health_status": "healthy",
+              "probability": 0.404
+            },
+            {
+              "class_id": "Okra___Leaf_Curl_Virus",
+              "plant": "Okra (Bhindi)",
+              "condition": "Yellow Vein / Leaf Curl Virus",
+              "health_status": "unhealthy",
+              "probability": 0.0189
+            }
+          ],
+          "uncertainty_reason": "Top-2 diseases are too close in visual confidence: Phyllosticta Leaf Spot (55%) vs Healthy (40%).",
+          "recommended_capture": [
+            "Retake two sharp photos of the Okra (Bhindi) plant in bright diffuse daylight: one straight-on upper leaf close-up and one of the leaf underside."
+          ],
+          "quality_metrics": {
+            "image_quality": "good",
+            "is_acceptable": true,
+            "blur_score": 248.2,
+            "brightness": 128.0,
+            "contrast": 38.7,
+            "issues": [],
+            "tips": []
+          }
+        }
+      },
+      {
+        "idx": 87,
+        "expected_label": "Pigeon_Pea___Sterility_Mosaic",
+        "use_crop_hint": true,
+        "top1_ok": false,
+        "uncertain": true,
+        "confused": false,
+        "predicted": {
+          "raw_observations": {
+            "leaf_shape": "trifoliate legume leaf with narrow elongated lanceolate leaflets",
+            "lesion_color": "brown to dark brown necrotic spots",
+            "lesion_texture_and_elevation": "flat to sunken dry necrotic lesions",
+            "pattern_location": "scattered discrete spots or blotches across the blade"
+          },
+          "plant": "Pigeon Pea (Tur)",
+          "health_status": "uncertain",
+          "condition": "Uncertain - Cannot Reliably Identify",
+          "possible_diagnosis": "Cannot reliably identify a single disease from this photo",
+          "issue_categories": [
+            "disease",
+            "fungal"
+          ],
+          "visible_evidence": [
+            "Circular to irregular brown necrotic spots on the leaflets"
+          ],
+          "assumptions": [
+            "Brown necrotic spots indicate fungal leaf spot."
+          ],
+          "differential": [
+            "Leaf Spot",
+            "Sterility Mosaic Disease",
+            "Leaf Webber Damage"
+          ],
+          "image_quality": "good",
+          "is_confused": false,
+          "confidence": 0.6109,
+          "confidence_caveat": "Model confidence is a rough indicator, not a guaranteed clinical probability; consult KVK/agronomist before spraying.",
+          "top_candidates": [
+            {
+              "class_id": "Pigeon_Pea___Leaf_Spot",
+              "plant": "Pigeon Pea (Tur)",
+              "condition": "Leaf Spot",
+              "health_status": "unhealthy",
+              "probability": 0.6109
+            },
+            {
+              "class_id": "Pigeon_Pea___Sterility_Mosaic",
+              "plant": "Pigeon Pea (Tur)",
+              "condition": "Sterility Mosaic Disease",
+              "health_status": "unhealthy",
+              "probability": 0.3814
+            },
+            {
+              "class_id": "Pigeon_Pea___Leaf_Webber",
+              "plant": "Pigeon Pea (Tur)",
+              "condition": "Leaf Webber Damage",
+              "health_status": "unhealthy",
+              "probability": 0.0056
+            }
+          ],
+          "uncertainty_reason": "Highest candidate confidence (Leaf Spot: 61%) is below the 70% certainty threshold.",
+          "recommended_capture": [
+            "Capture the top growing shoot and youngest emerging leaves from a 45\u00b0 angle in even daylight to show curling, vein clearing, or mosaic mottling."
+          ],
+          "quality_metrics": {
+            "image_quality": "good",
+            "is_acceptable": true,
+            "blur_score": 559.2,
+            "brightness": 163.4,
+            "contrast": 35.0,
+            "issues": [],
+            "tips": []
+          }
+        }
+      },
+      {
+        "idx": 93,
+        "expected_label": "Sugarcane___Yellow_Leaf",
+        "use_crop_hint": true,
+        "top1_ok": true,
+        "uncertain": true,
+        "confused": false,
+        "predicted": {
+          "raw_observations": {
+            "leaf_shape": "long narrow strap-like monocot blade with prominent central midrib",
+            "lesion_color": "pale yellow to golden-yellow chlorosis",
+            "lesion_texture_and_elevation": "flat color change or mottling without deep necrosis",
+            "pattern_location": "strictly along veins, midrib, or interveinal bands"
+          },
+          "plant": "Sugarcane",
+          "health_status": "uncertain",
+          "condition": "Uncertain - Cannot Reliably Identify",
+          "possible_diagnosis": "Cannot reliably identify a single disease from this photo",
+          "issue_categories": [
+            "disease",
+            "viral",
+            "abnormal colouring"
+          ],
+          "visible_evidence": [
+            "Intense yellowing of the midrib spreading laterally into the leaf lamina"
+          ],
+          "assumptions": [
+            "Midrib-centered yellowing indicates SCYLV infection."
+          ],
+          "differential": [
+            "Yellow Leaf",
+            "Mosaic Virus",
+            "Red Rot"
+          ],
+          "image_quality": "good",
+          "is_confused": false,
+          "confidence": 0.5686,
+          "confidence_caveat": "Model confidence is a rough indicator, not a guaranteed clinical probability; consult KVK/agronomist before spraying.",
+          "top_candidates": [
+            {
+              "class_id": "Sugarcane___Yellow_Leaf",
+              "plant": "Sugarcane",
+              "condition": "Yellow Leaf",
+              "health_status": "unhealthy",
+              "probability": 0.5686
+            },
+            {
+              "class_id": "Sugarcane___Mosaic",
+              "plant": "Sugarcane",
+              "condition": "Mosaic Virus",
+              "health_status": "unhealthy",
+              "probability": 0.3197
+            },
+            {
+              "class_id": "Sugarcane___Red_Rot",
+              "plant": "Sugarcane",
+              "condition": "Red Rot",
+              "health_status": "unhealthy",
+              "probability": 0.0576
+            }
+          ],
+          "uncertainty_reason": "Highest candidate confidence (Yellow Leaf: 57%) is below the 70% certainty threshold.",
+          "recommended_capture": [
+            "Capture the top growing shoot and youngest emerging leaves from a 45\u00b0 angle in even daylight to show curling, vein clearing, or mosaic mottling."
+          ],
+          "quality_metrics": {
+            "image_quality": "good",
+            "is_acceptable": true,
+            "blur_score": 564.7,
+            "brightness": 120.8,
+            "contrast": 58.0,
+            "issues": [],
+            "tips": []
+          }
+        }
+      },
+      {
+        "idx": 98,
+        "expected_label": "Sugarcane___Pokkah_Boeng",
+        "use_crop_hint": true,
+        "top1_ok": false,
+        "uncertain": true,
+        "confused": false,
+        "predicted": {
+          "raw_observations": {
+            "leaf_shape": "long narrow strap-like monocot blade with prominent central midrib",
+            "lesion_color": "white powdery or waxy patches",
+            "lesion_texture_and_elevation": "raised 3D bumps, galls, corky scabs, or pustules",
+            "pattern_location": "scattered discrete spots or blotches across the blade"
+          },
+          "plant": "Sugarcane",
+          "health_status": "uncertain",
+          "condition": "Uncertain - Cannot Reliably Identify",
+          "possible_diagnosis": "Cannot reliably identify a single disease from this photo",
+          "issue_categories": [
+            "disease",
+            "fungal"
+          ],
+          "visible_evidence": [
+            "Black or dark brown coiling/blooming stalk/leaf tissue"
+          ],
+          "assumptions": [
+            "Dark coiling/blooming indicates fungal smut infection."
+          ],
+          "differential": [
+            "Smut",
+            "Pokkah Boeng",
+            "Viral Disease"
+          ],
+          "image_quality": "moderate",
+          "is_confused": false,
+          "confidence": 0.5963,
+          "confidence_caveat": "Model confidence is a rough indicator, not a guaranteed clinical probability; consult KVK/agronomist before spraying.",
+          "top_candidates": [
+            {
+              "class_id": "Sugarcane___Smut",
+              "plant": "Sugarcane",
+              "condition": "Smut",
+              "health_status": "unhealthy",
+              "probability": 0.5963
+            },
+            {
+              "class_id": "Sugarcane___Pokkah_Boeng",
+              "plant": "Sugarcane",
+              "condition": "Pokkah Boeng",
+              "health_status": "unhealthy",
+              "probability": 0.3822
+            },
+            {
+              "class_id": "Sugarcane___Viral_Disease",
+              "plant": "Sugarcane",
+              "condition": "Viral Disease",
+              "health_status": "unhealthy",
+              "probability": 0.0086
+            }
+          ],
+          "uncertainty_reason": "Highest candidate confidence (Smut: 60%) is below the 70% certainty threshold.",
+          "recommended_capture": [
+            "Also photograph the leaf sheath, midrib, or lower stem/collar (and a split stem if wilting/rotting) to check for internal reddening or vascular browning."
+          ],
+          "quality_metrics": {
+            "image_quality": "moderate",
+            "is_acceptable": true,
+            "blur_score": 29.8,
+            "brightness": 170.2,
+            "contrast": 31.0,
+            "issues": [],
+            "tips": []
+          }
+        }
+      },
+      {
+        "idx": 127,
+        "expected_label": "Rice___Leaf_Scald",
+        "use_crop_hint": true,
+        "top1_ok": false,
+        "uncertain": true,
+        "confused": true,
+        "predicted": {
+          "raw_observations": {
+            "leaf_shape": "long narrow linear grass blade with parallel venation",
+            "lesion_color": "brown to dark brown necrotic spots",
+            "lesion_texture_and_elevation": "flat to sunken dry necrotic lesions",
+            "pattern_location": "scattered discrete spots or blotches across the blade"
+          },
+          "plant": "Rice",
+          "health_status": "uncertain",
+          "condition": "Uncertain (Rice Blast vs Tungro Virus)",
+          "possible_diagnosis": "Confused between Rice Blast (38%) and Tungro Virus (35%) \u2014 retake needed to separate them",
+          "issue_categories": [
+            "disease",
+            "fungal"
+          ],
+          "visible_evidence": [
+            "Spindle- or diamond-shaped lesions with gray centers and dark brown borders"
+          ],
+          "assumptions": [
+            "Diamond-shaped gray-centered lesions are classic for rice blast."
+          ],
+          "differential": [
+            "Rice Blast",
+            "Tungro Virus",
+            "Leaf Scald"
+          ],
+          "image_quality": "good",
+          "is_confused": true,
+          "confidence": 0.3767,
+          "confidence_caveat": "Model confidence is a rough indicator, not a guaranteed clinical probability; consult KVK/agronomist before spraying.",
+          "top_candidates": [
+            {
+              "class_id": "Rice___Blast",
+              "plant": "Rice",
+              "condition": "Rice Blast",
+              "health_status": "unhealthy",
+              "probability": 0.3767
+            },
+            {
+              "class_id": "Rice___Tungro",
+              "plant": "Rice",
+              "condition": "Tungro Virus",
+              "health_status": "unhealthy",
+              "probability": 0.3483
+            },
+            {
+              "class_id": "Rice___Leaf_Scald",
+              "plant": "Rice",
+              "condition": "Leaf Scald",
+              "health_status": "unhealthy",
+              "probability": 0.2544
+            }
+          ],
+          "uncertainty_reason": "Top-2 diseases are too close in visual confidence: Rice Blast (38%) vs Tungro Virus (35%).",
+          "recommended_capture": [
+            "Take a sharp close-up (10\u201315 cm away) of 1\u20132 individual lesions at a slight 30\u00b0 side angle to distinguish flat/concentric rings from raised warts or corky scabs.",
+            "Capture the top growing shoot and youngest emerging leaves from a 45\u00b0 angle in even daylight to show curling, vein clearing, or mosaic mottling."
+          ],
+          "quality_metrics": {
+            "image_quality": "good",
+            "is_acceptable": true,
+            "blur_score": 80.1,
+            "brightness": 149.4,
+            "contrast": 42.6,
+            "issues": [],
+            "tips": []
+          }
+        }
+      }
+    ]
+  }
+}

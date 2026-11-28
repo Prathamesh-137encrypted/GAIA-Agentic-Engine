@@ -1,0 +1,1713 @@
+{
+  "base": {
+    "tag": "base",
+    "num_samples": 171,
+    "elapsed_sec": 2631.9,
+    "valid_json_rate": 0.1696,
+    "plant_accuracy": 0.269,
+    "health_status_accuracy": 0.1111,
+    "disease_accuracy": 0.2281,
+    "joint_exact_accuracy": 0.0,
+    "per_crop": {
+      "Banana": {
+        "total": 3,
+        "plant_ok": 3,
+        "health_ok": 0,
+        "disease_ok": 1,
+        "joint_ok": 0
+      },
+      "Bell Pepper": {
+        "total": 2,
+        "plant_ok": 0,
+        "health_ok": 0,
+        "disease_ok": 2,
+        "joint_ok": 0
+      },
+      "Blackgram (Urad)": {
+        "total": 7,
+        "plant_ok": 0,
+        "health_ok": 1,
+        "disease_ok": 2,
+        "joint_ok": 0
+      },
+      "Cauliflower": {
+        "total": 3,
+        "plant_ok": 0,
+        "health_ok": 0,
+        "disease_ok": 1,
+        "joint_ok": 0
+      },
+      "Chilli": {
+        "total": 6,
+        "plant_ok": 0,
+        "health_ok": 2,
+        "disease_ok": 1,
+        "joint_ok": 0
+      },
+      "Citrus (Orange/Mosambi)": {
+        "total": 6,
+        "plant_ok": 5,
+        "health_ok": 1,
+        "disease_ok": 1,
+        "joint_ok": 0
+      },
+      "Corn (Maize)": {
+        "total": 4,
+        "plant_ok": 2,
+        "health_ok": 0,
+        "disease_ok": 1,
+        "joint_ok": 0
+      },
+      "Cotton": {
+        "total": 10,
+        "plant_ok": 0,
+        "health_ok": 1,
+        "disease_ok": 1,
+        "joint_ok": 0
+      },
+      "Cowpea (Chavli)": {
+        "total": 6,
+        "plant_ok": 0,
+        "health_ok": 0,
+        "disease_ok": 1,
+        "joint_ok": 0
+      },
+      "Eggplant (Brinjal)": {
+        "total": 8,
+        "plant_ok": 2,
+        "health_ok": 2,
+        "disease_ok": 1,
+        "joint_ok": 0
+      },
+      "Finger Millet (Ragi)": {
+        "total": 7,
+        "plant_ok": 0,
+        "health_ok": 1,
+        "disease_ok": 1,
+        "joint_ok": 0
+      },
+      "Grape": {
+        "total": 7,
+        "plant_ok": 6,
+        "health_ok": 1,
+        "disease_ok": 1,
+        "joint_ok": 0
+      },
+      "Groundnut (Peanut)": {
+        "total": 8,
+        "plant_ok": 1,
+        "health_ok": 0,
+        "disease_ok": 1,
+        "joint_ok": 0
+      },
+      "Guava": {
+        "total": 5,
+        "plant_ok": 2,
+        "health_ok": 0,
+        "disease_ok": 2,
+        "joint_ok": 0
+      },
+      "Mango": {
+        "total": 8,
+        "plant_ok": 1,
+        "health_ok": 1,
+        "disease_ok": 1,
+        "joint_ok": 0
+      },
+      "Okra (Bhindi)": {
+        "total": 6,
+        "plant_ok": 0,
+        "health_ok": 1,
+        "disease_ok": 2,
+        "joint_ok": 0
+      },
+      "Onion": {
+        "total": 4,
+        "plant_ok": 3,
+        "health_ok": 1,
+        "disease_ok": 1,
+        "joint_ok": 0
+      },
+      "Papaya": {
+        "total": 8,
+        "plant_ok": 2,
+        "health_ok": 2,
+        "disease_ok": 2,
+        "joint_ok": 0
+      },
+      "Pigeon Pea (Tur)": {
+        "total": 4,
+        "plant_ok": 0,
+        "health_ok": 1,
+        "disease_ok": 1,
+        "joint_ok": 0
+      },
+      "Pomegranate": {
+        "total": 7,
+        "plant_ok": 7,
+        "health_ok": 0,
+        "disease_ok": 1,
+        "joint_ok": 0
+      },
+      "Potato": {
+        "total": 8,
+        "plant_ok": 5,
+        "health_ok": 1,
+        "disease_ok": 4,
+        "joint_ok": 0
+      },
+      "Rice": {
+        "total": 10,
+        "plant_ok": 3,
+        "health_ok": 0,
+        "disease_ok": 2,
+        "joint_ok": 0
+      },
+      "Soybean": {
+        "total": 5,
+        "plant_ok": 0,
+        "health_ok": 2,
+        "disease_ok": 1,
+        "joint_ok": 0
+      },
+      "Squash": {
+        "total": 1,
+        "plant_ok": 0,
+        "health_ok": 1,
+        "disease_ok": 1,
+        "joint_ok": 0
+      },
+      "Sugarcane": {
+        "total": 13,
+        "plant_ok": 0,
+        "health_ok": 0,
+        "disease_ok": 3,
+        "joint_ok": 0
+      },
+      "Tomato": {
+        "total": 10,
+        "plant_ok": 2,
+        "health_ok": 0,
+        "disease_ok": 1,
+        "joint_ok": 0
+      },
+      "Turmeric": {
+        "total": 5,
+        "plant_ok": 2,
+        "health_ok": 0,
+        "disease_ok": 2,
+        "joint_ok": 0
+      }
+    },
+    "samples_preview": [
+      {
+        "idx": 0,
+        "expected_label": "Mango___Healthy",
+        "expected_plant": "Mango",
+        "expected_condition": "Healthy",
+        "valid_json": false,
+        "plant_ok": false,
+        "health_ok": false,
+        "condition_ok": true,
+        "predicted": "```json\n{\n  \"plant\": \"uncertain\",\n  \"health_status\": \"unhealthy\",\n  \"condition\": \"chlorosis\",\n  \"possible_diagnosis\": \"chlorosis\",\n  \"issue_categories\": [\"nutrient deficiency\", \"pest infestation\", \"di"
+      },
+      {
+        "idx": 1,
+        "expected_label": "Groundnut___Early_Leaf_Spot",
+        "expected_plant": "Groundnut (Peanut)",
+        "expected_condition": "Early Leaf Spot (Tikka)",
+        "valid_json": false,
+        "plant_ok": false,
+        "health_ok": false,
+        "condition_ok": false,
+        "predicted": "```json\n{\n  \"plant\": \"pea\",\n  \"health_status\": \"unhealthy\",\n  \"condition\": \"leaf spot\",\n  \"possible_diagnosis\": \"leaf spot caused by fungal infection\",\n  \"issue_categories\": [\"plant disease\", \"leaf da"
+      },
+      {
+        "idx": 2,
+        "expected_label": "Rice___Leaf_Scald",
+        "expected_plant": "Rice",
+        "expected_condition": "Leaf Scald",
+        "valid_json": false,
+        "plant_ok": false,
+        "health_ok": false,
+        "condition_ok": false,
+        "predicted": "```json\n{\n  \"plant\": \"lemon grass\",\n  \"health_status\": \"unhealthy\",\n  \"condition\": \"leaf browning and discoloration\",\n  \"possible_diagnosis\": \"Leaf browning due to fungal infection (e.g., rust or anth"
+      },
+      {
+        "idx": 3,
+        "expected_label": "Mango___Die_Back",
+        "expected_plant": "Mango",
+        "expected_condition": "Die Back",
+        "valid_json": false,
+        "plant_ok": false,
+        "health_ok": false,
+        "condition_ok": false,
+        "predicted": "```json\n{\n  \"plant\": \"uncertain\",\n  \"health_status\": \"unhealthy\",\n  \"condition\": \"leaf decay\",\n  \"possible_diagnosis\": \"leaf rot, fungal infection, dry rot\",\n  \"issue_categories\": [\"nutrient deficienc"
+      },
+      {
+        "idx": 4,
+        "expected_label": "Potato___Late_Blight",
+        "expected_plant": "Potato",
+        "expected_condition": "Late Blight (Phytophthora)",
+        "valid_json": false,
+        "plant_ok": true,
+        "health_ok": false,
+        "condition_ok": true,
+        "predicted": "```json\n{\n  \"plant\": \"potato\",\n  \"health_status\": \"unhealthy\",\n  \"condition\": \"leaf spot\",\n  \"possible_diagnosis\": \"Late Blight\",\n  \"issue_categories\": [\"Plant Disease\", \"Leaf Spot\"],\n  \"visible_evide"
+      },
+      {
+        "idx": 5,
+        "expected_label": "Groundnut___Tikka_Leaf_Spot",
+        "expected_plant": "Groundnut (Peanut)",
+        "expected_condition": "Tikka Leaf Spot",
+        "valid_json": false,
+        "plant_ok": false,
+        "health_ok": false,
+        "condition_ok": false,
+        "predicted": "```json\n{\n  \"plant\": \"pea\",\n  \"health_status\": \"unhealthy\",\n  \"condition\": \"brown spot\",\n  \"possible_diagnosis\": \"brown spot disease (Phytophthora), fungal infection\",\n  \"issue_categories\": [\"plant di"
+      },
+      {
+        "idx": 6,
+        "expected_label": "Sugarcane___Smut",
+        "expected_plant": "Sugarcane",
+        "expected_condition": "Smut",
+        "valid_json": false,
+        "plant_ok": false,
+        "health_ok": false,
+        "condition_ok": false,
+        "predicted": "```json\n{\n  \"plant\": \"cassava\",\n  \"health_status\": \"unhealthy\",\n  \"condition\": \"leaf discoloration and wilting\",\n  \"possible_diagnosis\": \"leaf chlorosis, fungal infection, nutrient deficiency\",\n  \"iss"
+      },
+      {
+        "idx": 7,
+        "expected_label": "Pomegranate___Healthy",
+        "expected_plant": "Pomegranate",
+        "expected_condition": "Healthy",
+        "valid_json": false,
+        "plant_ok": true,
+        "health_ok": false,
+        "condition_ok": true,
+        "predicted": "```json\n{\n  \"plant\": \"pomegranate\",\n  \"health_status\": \"unhealthy\",\n  \"condition\": \"brown spots and discoloration\",\n  \"possible_diagnosis\": \"brown spot disease (Phytophthora spp.)\",\n  \"issue_categorie"
+      },
+      {
+        "idx": 8,
+        "expected_label": "Finger_Millet___Blast",
+        "expected_plant": "Finger Millet (Ragi)",
+        "expected_condition": "Blast",
+        "valid_json": false,
+        "plant_ok": false,
+        "health_ok": false,
+        "condition_ok": false,
+        "predicted": "```json\n{\n  \"plant\": \"uncertain\",\n  \"health_status\": \"unhealthy\",\n  \"condition\": \"brown spots, discoloration\",\n  \"possible_diagnosis\": \"rust disease, fungal infection, leaf spot\",\n  \"issue_categories\""
+      },
+      {
+        "idx": 9,
+        "expected_label": "Blackgram___Yellow_Mosaic",
+        "expected_plant": "Blackgram (Urad)",
+        "expected_condition": "Yellow Mosaic Virus",
+        "valid_json": false,
+        "plant_ok": false,
+        "health_ok": false,
+        "condition_ok": false,
+        "predicted": "```json\n{\n  \"plant\": \"uncertain\",\n  \"health_status\": \"unhealthy\",\n  \"condition\": \"chlorosis with mottling\",\n  \"possible_diagnosis\": \"chlorosis, fungal infection, nutrient deficiency\",\n  \"issue_categor"
+      },
+      {
+        "idx": 10,
+        "expected_label": "Chilli___Powdery_Mildew",
+        "expected_plant": "Chilli",
+        "expected_condition": "Powdery Mildew",
+        "valid_json": true,
+        "plant_ok": false,
+        "health_ok": true,
+        "condition_ok": false,
+        "predicted": {
+          "plant": "uncertain",
+          "health_status": "unhealthy",
+          "condition": "unhealthy",
+          "possible_diagnosis": "unhealthy",
+          "issue_categories": [
+            "pest infestation",
+            "disease",
+            "nutrient deficiency"
+          ],
+          "visible_evidence": "small white spots on the leaf surface, possibly insect damage or fungal infection.",
+          "assumptions": "The leaf is likely a plant in a natural environment, and the visible spots are indicative of a health issue.",
+          "differential": "Possible fungal infection, insect infestation, or nutrient deficiency.",
+          "image_quality": "low"
+        }
+      },
+      {
+        "idx": 11,
+        "expected_label": "Chilli___Leaf_Curl_Virus",
+        "expected_plant": "Chilli",
+        "expected_condition": "Chilli Leaf Curl Virus",
+        "valid_json": false,
+        "plant_ok": false,
+        "health_ok": false,
+        "condition_ok": false,
+        "predicted": "```json\n{\n  \"plant\": \"unknown\",\n  \"health_status\": \"unhealthy\",\n  \"condition\": \"leaf curl, chlorosis, possible viral infection\",\n  \"possible_diagnosis\": \"Leaf curl caused by viral infection, or chloro"
+      },
+      {
+        "idx": 12,
+        "expected_label": "Tomato___Healthy",
+        "expected_plant": "Tomato",
+        "expected_condition": "Healthy",
+        "valid_json": false,
+        "plant_ok": false,
+        "health_ok": false,
+        "condition_ok": true,
+        "predicted": "```json\n{\n  \"plant\": \"uncertain\",\n  \"health_status\": \"uncertain\",\n  \"condition\": \"unhealthy\",\n  \"possible_diagnosis\": \"unhealthy\",\n  \"issue_categories\": [\"nutrient deficiency\", \"pest infestation\", \"di"
+      },
+      {
+        "idx": 13,
+        "expected_label": "Corn___Northern_Leaf_Blight",
+        "expected_plant": "Corn (Maize)",
+        "expected_condition": "Northern Leaf Blight",
+        "valid_json": false,
+        "plant_ok": true,
+        "health_ok": false,
+        "condition_ok": false,
+        "predicted": "```json\n{\n  \"plant\": \"corn\",\n  \"health_status\": \"unhealthy\",\n  \"condition\": \"leaf discoloration and browning\",\n  \"possible_diagnosis\": \"corn leaf blight (Phytophthora), fungal infection, or nutrient d"
+      },
+      {
+        "idx": 14,
+        "expected_label": "Onion___Healthy",
+        "expected_plant": "Onion",
+        "expected_condition": "Healthy",
+        "valid_json": false,
+        "plant_ok": true,
+        "health_ok": false,
+        "condition_ok": true,
+        "predicted": "```json\n{\n  \"plant\": \"unhealthy\",\n  \"health_status\": \"unhealthy\",\n  \"condition\": \"possible fungal infection or nutrient deficiency\",\n  \"possible_diagnosis\": \"possible fungal infection (e.g., powdery m"
+      },
+      {
+        "idx": 15,
+        "expected_label": "Rice___Stripe_Disease",
+        "expected_plant": "Rice",
+        "expected_condition": "Rice Stripe / Bacterial Streak",
+        "valid_json": false,
+        "plant_ok": false,
+        "health_ok": false,
+        "condition_ok": false,
+        "predicted": "```json\n{\n  \"plant\": \"uncertain\",\n  \"health_status\": \"unhealthy\",\n  \"condition\": \"chlorosis\",\n  \"possible_diagnosis\": \"chlorosis\",\n  \"issue_categories\": [\"nutrient deficiency\", \"pest infestation\", \"di"
+      },
+      {
+        "idx": 16,
+        "expected_label": "Guava___Styler_End_Rot",
+        "expected_plant": "Guava",
+        "expected_condition": "Styler End Rot",
+        "valid_json": false,
+        "plant_ok": true,
+        "health_ok": false,
+        "condition_ok": false,
+        "predicted": "```json\n{\n  \"plant\": \"guava\",\n  \"health_status\": \"unhealthy\",\n  \"condition\": \"rot\",\n  \"possible_diagnosis\": \"rot (rotting fruit)\",\n  \"issue_categories\": [\"rot\", \"decay\", \"mold\"],\n  \"visible_evidence\":"
+      },
+      {
+        "idx": 17,
+        "expected_label": "Corn___Common_Rust",
+        "expected_plant": "Corn (Maize)",
+        "expected_condition": "Common Rust",
+        "valid_json": false,
+        "plant_ok": false,
+        "health_ok": false,
+        "condition_ok": false,
+        "predicted": "```json\n{\n  \"plant\": \"uncertain\",\n  \"health_status\": \"unhealthy\",\n  \"condition\": \"rust-like spot\",\n  \"possible_diagnosis\": \"rust disease\",\n  \"issue_categories\": [\"plant disease\", \"leaf spot\"],\n  \"visi"
+      },
+      {
+        "idx": 18,
+        "expected_label": "Soybean___Septoria_Brown_Spot",
+        "expected_plant": "Soybean",
+        "expected_condition": "Septoria Brown Spot",
+        "valid_json": true,
+        "plant_ok": false,
+        "health_ok": true,
+        "condition_ok": false,
+        "predicted": {
+          "plant": "uncertain",
+          "health_status": "unhealthy",
+          "condition": "yellowing and browning with possible necrotic spots",
+          "possible_diagnosis": "chlorosis, fungal infection, or nutrient deficiency",
+          "issue_categories": [
+            "nutrient deficiency",
+            "fungal infection",
+            "chlorosis"
+          ],
+          "visible_evidence": "leaves show yellowing, browning, and necrotic spots; some leaves have holes and discoloration.",
+          "assumptions": "The plant is not a known species, and the image quality is low. The leaves are not in a natural environment, and the condition is not clearly linked to a specific species.",
+          "differential": "Possible fungal infection, nutrient deficiency, or chlorosis.",
+          "image_quality": "low"
+        }
+      },
+      {
+        "idx": 19,
+        "expected_label": "Groundnut___Alternaria_Leaf_Spot",
+        "expected_plant": "Groundnut (Peanut)",
+        "expected_condition": "Alternaria Leaf Spot",
+        "valid_json": false,
+        "plant_ok": false,
+        "health_ok": false,
+        "condition_ok": false,
+        "predicted": "```json\n{\n  \"plant\": \"pea\",\n  \"health_status\": \"unhealthy\",\n  \"condition\": \"leaf spot\",\n  \"possible_diagnosis\": \"leaf spot caused by fungal infection (e.g., anthracnose or similar)\",\n  \"issue_categori"
+      },
+      {
+        "idx": 20,
+        "expected_label": "Blackgram___Cercospora_Leaf_Spot",
+        "expected_plant": "Blackgram (Urad)",
+        "expected_condition": "Cercospora Leaf Spot",
+        "valid_json": false,
+        "plant_ok": false,
+        "health_ok": false,
+        "condition_ok": false,
+        "predicted": "```json\n{\n  \"plant\": \"uncertain\",\n  \"health_status\": \"unhealthy\",\n  \"condition\": \"leaf damage\",\n  \"possible_diagnosis\": \"leaf chewed by herbivores, possibly caterpillar or insect\",\n  \"issue_categories"
+      },
+      {
+        "idx": 21,
+        "expected_label": "Guava___Phytophthora",
+        "expected_plant": "Guava",
+        "expected_condition": "Phytophthora Blight / Rot",
+        "valid_json": false,
+        "plant_ok": false,
+        "health_ok": false,
+        "condition_ok": false,
+        "predicted": "```json\n{\n  \"plant\": \"uncertain\",\n  \"health_status\": \"unhealthy\",\n  \"condition\": \"mold infection\",\n  \"possible_diagnosis\": \"mold (possibly Alternaria or other fungal species)\",\n  \"issue_categories\": ["
+      },
+      {
+        "idx": 22,
+        "expected_label": "Soybean___Bacterial_Blight",
+        "expected_plant": "Soybean",
+        "expected_condition": "Bacterial Blight",
+        "valid_json": true,
+        "plant_ok": false,
+        "health_ok": false,
+        "condition_ok": false,
+        "predicted": {
+          "plant": "uncertain",
+          "health_status": "uncertain",
+          "condition": "uncertain",
+          "possible_diagnosis": "unhealthy",
+          "issue_categories": [
+            "nutrient deficiency",
+            "pest infestation",
+            "disease"
+          ],
+          "visible_evidence": "A green leaf with a small white spot on the upper right side. The leaf has a slightly irregular shape with visible veins and a smooth surface.",
+          "assumptions": "The leaf is a healthy plant, but the presence of a small white spot may indicate a problem. The image quality is low, making accurate diagnosis difficult.",
+          "differential": "Possible fungal infection, nutrient deficiency, or pest infestation.",
+          "image_quality": "low"
+        }
+      },
+      {
+        "idx": 23,
+        "expected_label": "Papaya___Anthracnose",
+        "expected_plant": "Papaya",
+        "expected_condition": "Anthracnose",
+        "valid_json": false,
+        "plant_ok": false,
+        "health_ok": false,
+        "condition_ok": true,
+        "predicted": "```json\n{\n  \"plant\": \"fig\",\n  \"health_status\": \"unhealthy\",\n  \"condition\": \"leaf spots and discoloration\",\n  \"possible_diagnosis\": \"Fungal infection (e.g., anthracnose or leaf spot), nutrient deficien"
+      },
+      {
+        "idx": 24,
+        "expected_label": "Sugarcane___Brown_Spot",
+        "expected_plant": "Sugarcane",
+        "expected_condition": "Brown Spot",
+        "valid_json": false,
+        "plant_ok": false,
+        "health_ok": false,
+        "condition_ok": true,
+        "predicted": "```json\n{\n  \"plant\": \"cannabis\",\n  \"health_status\": \"unhealthy\",\n  \"condition\": \"leaf discoloration and damage\",\n  \"possible_diagnosis\": \"leaf spot disease, fungal infection, nutrient deficiency\",\n  \""
+      },
+      {
+        "idx": 25,
+        "expected_label": "Eggplant___Tobacco_Mosaic_Virus",
+        "expected_plant": "Eggplant (Brinjal)",
+        "expected_condition": "Tobacco Mosaic Virus",
+        "valid_json": false,
+        "plant_ok": false,
+        "health_ok": false,
+        "condition_ok": false,
+        "predicted": "```json\n{\n  \"plant\": \"tomato\",\n  \"health_status\": \"unhealthy\",\n  \"condition\": \"leaf curl and fungal infection\",\n  \"possible_diagnosis\": \"Phytophthora blight, bacterial leaf spot, or viral infection\",\n"
+      },
+      {
+        "idx": 26,
+        "expected_label": "Cowpea___Mosaic_Virus",
+        "expected_plant": "Cowpea (Chavli)",
+        "expected_condition": "Mosaic Virus",
+        "valid_json": true,
+        "plant_ok": false,
+        "health_ok": false,
+        "condition_ok": false,
+        "predicted": {
+          "plant": "uncertain",
+          "health_status": "uncertain",
+          "condition": "uncertain",
+          "possible_diagnosis": "uncertain",
+          "issue_categories": "nutrient deficiency, pest infestation, fungal infection, environmental stress",
+          "visible_evidence": "a single green leaf placed on a dark fabric background. The leaf appears to be healthy in color and shape, but the image quality is low with significant noise and poor lighting, making it difficult to discern fine details.",
+          "assumptions": "The leaf is likely a healthy plant, but the image quality and lack of context make definitive diagnosis difficult.",
+          "differential": "nutrient deficiency, pest infestation, fungal infection, environmental stress",
+          "image_quality": "low"
+        }
+      },
+      {
+        "idx": 27,
+        "expected_label": "Blackgram___Anthracnose",
+        "expected_plant": "Blackgram (Urad)",
+        "expected_condition": "Anthracnose",
+        "valid_json": true,
+        "plant_ok": false,
+        "health_ok": true,
+        "condition_ok": false,
+        "predicted": {
+          "plant": "uncertain",
+          "health_status": "unhealthy",
+          "condition": "brown spots",
+          "possible_diagnosis": "rust disease, fungal infection, leaf spot",
+          "issue_categories": [
+            "plant disease",
+            "leaf spot",
+            "rust"
+          ],
+          "visible_evidence": "multiple brown spots on the leaf surface, some with darkened edges, irregular in shape, distributed across the leaf.",
+          "assumptions": "The leaf is a plant leaf, and the brown spots are indicative of a disease. The presence of multiple spots suggests a systemic or localized infection.",
+          "differential": [
+            "rust disease",
+            "powdery mildew",
+            "leaf spot",
+            "blister disease",
+            "mold infection"
+          ],
+          "image_quality": "moderate"
+        }
+      },
+      {
+        "idx": 28,
+        "expected_label": "Grape___Black_Rot",
+        "expected_plant": "Grape",
+        "expected_condition": "Black Rot",
+        "valid_json": false,
+        "plant_ok": true,
+        "health_ok": false,
+        "condition_ok": false,
+        "predicted": "```json\n{\n  \"plant\": \"Vitis vinifera\",\n  \"health_status\": \"unhealthy\",\n  \"condition\": \"Leaf spots and lesions\",\n  \"possible_diagnosis\": \"Early-stage powdery mildew\",\n  \"issue_categories\": [\"Plant dise"
+      },
+      {
+        "idx": 29,
+        "expected_label": "Tomato___Leaf_Mold",
+        "expected_plant": "Tomato",
+        "expected_condition": "Leaf Mold",
+        "valid_json": false,
+        "plant_ok": true,
+        "health_ok": false,
+        "condition_ok": false,
+        "predicted": "```json\n{\n  \"plant\": \"uncertain\",\n  \"health_status\": \"unhealthy\",\n  \"condition\": \"chlorosis with necrotic lesions\",\n  \"possible_diagnosis\": \"Early-stage fungal infection (e.g., powdery mildew or leaf "
+      }
+    ]
+  },
+  "finetuned": {
+    "tag": "finetuned",
+    "num_samples": 171,
+    "elapsed_sec": 3157.9,
+    "valid_json_rate": 1.0,
+    "plant_accuracy": 0.9708,
+    "health_status_accuracy": 0.9357,
+    "disease_accuracy": 0.7251,
+    "joint_exact_accuracy": 0.7135,
+    "per_crop": {
+      "Banana": {
+        "total": 3,
+        "plant_ok": 3,
+        "health_ok": 3,
+        "disease_ok": 1,
+        "joint_ok": 1
+      },
+      "Bell Pepper": {
+        "total": 2,
+        "plant_ok": 2,
+        "health_ok": 2,
+        "disease_ok": 2,
+        "joint_ok": 2
+      },
+      "Blackgram (Urad)": {
+        "total": 7,
+        "plant_ok": 6,
+        "health_ok": 7,
+        "disease_ok": 6,
+        "joint_ok": 6
+      },
+      "Cauliflower": {
+        "total": 3,
+        "plant_ok": 3,
+        "health_ok": 3,
+        "disease_ok": 2,
+        "joint_ok": 2
+      },
+      "Chilli": {
+        "total": 6,
+        "plant_ok": 6,
+        "health_ok": 5,
+        "disease_ok": 5,
+        "joint_ok": 5
+      },
+      "Citrus (Orange/Mosambi)": {
+        "total": 6,
+        "plant_ok": 6,
+        "health_ok": 6,
+        "disease_ok": 5,
+        "joint_ok": 5
+      },
+      "Corn (Maize)": {
+        "total": 4,
+        "plant_ok": 4,
+        "health_ok": 4,
+        "disease_ok": 3,
+        "joint_ok": 3
+      },
+      "Cotton": {
+        "total": 10,
+        "plant_ok": 10,
+        "health_ok": 10,
+        "disease_ok": 10,
+        "joint_ok": 10
+      },
+      "Cowpea (Chavli)": {
+        "total": 6,
+        "plant_ok": 6,
+        "health_ok": 6,
+        "disease_ok": 6,
+        "joint_ok": 6
+      },
+      "Eggplant (Brinjal)": {
+        "total": 8,
+        "plant_ok": 8,
+        "health_ok": 8,
+        "disease_ok": 6,
+        "joint_ok": 6
+      },
+      "Finger Millet (Ragi)": {
+        "total": 7,
+        "plant_ok": 6,
+        "health_ok": 5,
+        "disease_ok": 4,
+        "joint_ok": 4
+      },
+      "Grape": {
+        "total": 7,
+        "plant_ok": 6,
+        "health_ok": 7,
+        "disease_ok": 7,
+        "joint_ok": 6
+      },
+      "Groundnut (Peanut)": {
+        "total": 8,
+        "plant_ok": 8,
+        "health_ok": 7,
+        "disease_ok": 5,
+        "joint_ok": 5
+      },
+      "Guava": {
+        "total": 5,
+        "plant_ok": 5,
+        "health_ok": 5,
+        "disease_ok": 5,
+        "joint_ok": 5
+      },
+      "Mango": {
+        "total": 8,
+        "plant_ok": 7,
+        "health_ok": 7,
+        "disease_ok": 5,
+        "joint_ok": 4
+      },
+      "Okra (Bhindi)": {
+        "total": 6,
+        "plant_ok": 6,
+        "health_ok": 5,
+        "disease_ok": 5,
+        "joint_ok": 5
+      },
+      "Onion": {
+        "total": 4,
+        "plant_ok": 4,
+        "health_ok": 4,
+        "disease_ok": 3,
+        "joint_ok": 3
+      },
+      "Papaya": {
+        "total": 8,
+        "plant_ok": 8,
+        "health_ok": 5,
+        "disease_ok": 4,
+        "joint_ok": 4
+      },
+      "Pigeon Pea (Tur)": {
+        "total": 4,
+        "plant_ok": 4,
+        "health_ok": 4,
+        "disease_ok": 2,
+        "joint_ok": 2
+      },
+      "Pomegranate": {
+        "total": 7,
+        "plant_ok": 7,
+        "health_ok": 7,
+        "disease_ok": 4,
+        "joint_ok": 4
+      },
+      "Potato": {
+        "total": 8,
+        "plant_ok": 8,
+        "health_ok": 8,
+        "disease_ok": 7,
+        "joint_ok": 7
+      },
+      "Rice": {
+        "total": 10,
+        "plant_ok": 10,
+        "health_ok": 10,
+        "disease_ok": 6,
+        "joint_ok": 6
+      },
+      "Soybean": {
+        "total": 5,
+        "plant_ok": 5,
+        "health_ok": 4,
+        "disease_ok": 4,
+        "joint_ok": 4
+      },
+      "Squash": {
+        "total": 1,
+        "plant_ok": 1,
+        "health_ok": 1,
+        "disease_ok": 1,
+        "joint_ok": 1
+      },
+      "Sugarcane": {
+        "total": 13,
+        "plant_ok": 13,
+        "health_ok": 13,
+        "disease_ok": 7,
+        "joint_ok": 7
+      },
+      "Tomato": {
+        "total": 10,
+        "plant_ok": 9,
+        "health_ok": 9,
+        "disease_ok": 4,
+        "joint_ok": 4
+      },
+      "Turmeric": {
+        "total": 5,
+        "plant_ok": 5,
+        "health_ok": 5,
+        "disease_ok": 5,
+        "joint_ok": 5
+      }
+    },
+    "samples_preview": [
+      {
+        "idx": 0,
+        "expected_label": "Mango___Healthy",
+        "expected_plant": "Mango",
+        "expected_condition": "Healthy",
+        "valid_json": true,
+        "plant_ok": true,
+        "health_ok": false,
+        "condition_ok": false,
+        "predicted": {
+          "plant": "Mango",
+          "health_status": "unhealthy",
+          "condition": "Powdery Mildew",
+          "possible_diagnosis": "Possible Mango powdery mildew (Oidium mangiferae)",
+          "issue_categories": [
+            "disease",
+            "fungal"
+          ],
+          "visible_evidence": [
+            "White powdery fungal coating across the leaf surface"
+          ],
+          "assumptions": [
+            "Superficial white powdery growth indicates Oidium mangiferae."
+          ],
+          "differential": [
+            "Sooty mould",
+            "Spray residue"
+          ],
+          "image_quality": "good"
+        }
+      },
+      {
+        "idx": 1,
+        "expected_label": "Groundnut___Early_Leaf_Spot",
+        "expected_plant": "Groundnut (Peanut)",
+        "expected_condition": "Early Leaf Spot (Tikka)",
+        "valid_json": true,
+        "plant_ok": true,
+        "health_ok": true,
+        "condition_ok": false,
+        "predicted": {
+          "plant": "Groundnut (Peanut)",
+          "health_status": "unhealthy",
+          "condition": "Tikka Leaf Spot",
+          "possible_diagnosis": "Possible Groundnut tikka leaf spot (Cercospora spp.)",
+          "issue_categories": [
+            "disease",
+            "fungal"
+          ],
+          "visible_evidence": [
+            "Circular dark brown to black necrotic spots across the leaflet"
+          ],
+          "assumptions": [
+            "Circular dark tikka lesions indicate Cercospora leaf spot."
+          ],
+          "differential": [
+            "Early leaf spot",
+            "Late leaf spot"
+          ],
+          "image_quality": "good"
+        }
+      },
+      {
+        "idx": 2,
+        "expected_label": "Rice___Leaf_Scald",
+        "expected_plant": "Rice",
+        "expected_condition": "Leaf Scald",
+        "valid_json": true,
+        "plant_ok": true,
+        "health_ok": true,
+        "condition_ok": false,
+        "predicted": {
+          "plant": "Rice",
+          "health_status": "unhealthy",
+          "condition": "Bacterial Blight",
+          "possible_diagnosis": "Possible Rice bacterial leaf blight (Xanthomonas oryzae)",
+          "issue_categories": [
+            "disease",
+            "bacterial"
+          ],
+          "visible_evidence": [
+            "Water-soaked yellow-orange to straw-colored stripes along leaf margins"
+          ],
+          "assumptions": [
+            "Wavy marginal yellowing progressing inward suggests bacterial blight."
+          ],
+          "differential": [
+            "Leaf scald",
+            "Nitrogen burn"
+          ],
+          "image_quality": "good"
+        }
+      },
+      {
+        "idx": 3,
+        "expected_label": "Mango___Die_Back",
+        "expected_plant": "Mango",
+        "expected_condition": "Die Back",
+        "valid_json": true,
+        "plant_ok": false,
+        "health_ok": true,
+        "condition_ok": true,
+        "predicted": {
+          "plant": "Papaya",
+          "health_status": "unhealthy",
+          "condition": "Die Back",
+          "possible_diagnosis": "Possible Papaya dieback (Lasiodiplodia theobromae)",
+          "issue_categories": [
+            "disease",
+            "fungal"
+          ],
+          "visible_evidence": [
+            "Browning and drying spreading backward from leaf tips and margins"
+          ],
+          "assumptions": [
+            "Tip-to-base browning and necrosis suggest fungal dieback."
+          ],
+          "differential": [
+            "Anthracnose",
+            "Salt burn"
+          ],
+          "image_quality": "good"
+        }
+      },
+      {
+        "idx": 4,
+        "expected_label": "Potato___Late_Blight",
+        "expected_plant": "Potato",
+        "expected_condition": "Late Blight (Phytophthora)",
+        "valid_json": true,
+        "plant_ok": true,
+        "health_ok": true,
+        "condition_ok": false,
+        "predicted": {
+          "plant": "Potato",
+          "health_status": "unhealthy",
+          "condition": "Bacterial Disease / Wilt",
+          "possible_diagnosis": "Possible Potato bacterial leaf spot or brown rot",
+          "issue_categories": [
+            "disease",
+            "bacterial"
+          ],
+          "visible_evidence": [
+            "Dark water-soaked necrotic spots or wilting leaflets"
+          ],
+          "assumptions": [
+            "Water-soaked bacterial lesions or wilt indicate bacterial infection."
+          ],
+          "differential": [
+            "Potato late blight",
+            "Fungal blight"
+          ],
+          "image_quality": "good"
+        }
+      },
+      {
+        "idx": 5,
+        "expected_label": "Groundnut___Tikka_Leaf_Spot",
+        "expected_plant": "Groundnut (Peanut)",
+        "expected_condition": "Tikka Leaf Spot",
+        "valid_json": true,
+        "plant_ok": true,
+        "health_ok": true,
+        "condition_ok": true,
+        "predicted": {
+          "plant": "Groundnut (Peanut)",
+          "health_status": "unhealthy",
+          "condition": "Tikka Leaf Spot",
+          "possible_diagnosis": "Possible Groundnut tikka leaf spot (Cercospora spp.)",
+          "issue_categories": [
+            "disease",
+            "fungal"
+          ],
+          "visible_evidence": [
+            "Circular dark brown to black necrotic spots across the leaflet"
+          ],
+          "assumptions": [
+            "Circular dark tikka lesions indicate Cercospora leaf spot."
+          ],
+          "differential": [
+            "Early leaf spot",
+            "Late leaf spot"
+          ],
+          "image_quality": "good"
+        }
+      },
+      {
+        "idx": 6,
+        "expected_label": "Sugarcane___Smut",
+        "expected_plant": "Sugarcane",
+        "expected_condition": "Smut",
+        "valid_json": true,
+        "plant_ok": true,
+        "health_ok": true,
+        "condition_ok": false,
+        "predicted": {
+          "plant": "Sugarcane",
+          "health_status": "unhealthy",
+          "condition": "Sett Rot",
+          "possible_diagnosis": "Possible Sugarcane sett rot / pineapple disease",
+          "issue_categories": [
+            "disease",
+            "fungal"
+          ],
+          "visible_evidence": [
+            "Yellowing, stunting, and premature drying of foliage from basal rot"
+          ],
+          "assumptions": [
+            "Foliar decline may reflect fungal sett rot impairing uptake."
+          ],
+          "differential": [
+            "Red rot",
+            "Waterlogging stress"
+          ],
+          "image_quality": "good"
+        }
+      },
+      {
+        "idx": 7,
+        "expected_label": "Pomegranate___Healthy",
+        "expected_plant": "Pomegranate",
+        "expected_condition": "Healthy",
+        "valid_json": true,
+        "plant_ok": true,
+        "health_ok": true,
+        "condition_ok": true,
+        "predicted": {
+          "plant": "Pomegranate",
+          "health_status": "healthy",
+          "condition": "Healthy",
+          "possible_diagnosis": "Healthy Pomegranate leaf with no visible disease symptoms",
+          "issue_categories": [],
+          "visible_evidence": [
+            "Healthy green pomegranate leaves/fruit free of bacterial blight or anthracnose"
+          ],
+          "assumptions": [],
+          "differential": [],
+          "image_quality": "good"
+        }
+      },
+      {
+        "idx": 8,
+        "expected_label": "Finger_Millet___Blast",
+        "expected_plant": "Finger Millet (Ragi)",
+        "expected_condition": "Blast",
+        "valid_json": true,
+        "plant_ok": true,
+        "health_ok": true,
+        "condition_ok": true,
+        "predicted": {
+          "plant": "Finger Millet (Ragi)",
+          "health_status": "unhealthy",
+          "condition": "Blast",
+          "possible_diagnosis": "Possible Finger millet blast (Pyricularia grisea)",
+          "issue_categories": [
+            "disease",
+            "fungal"
+          ],
+          "visible_evidence": [
+            "Spindle-shaped lesions with grayish centers and brown margins"
+          ],
+          "assumptions": [
+            "Spindle lesions on millet foliage indicate Pyricularia blast."
+          ],
+          "differential": [
+            "Cercospora leaf spot",
+            "Leaf blight"
+          ],
+          "image_quality": "good"
+        }
+      },
+      {
+        "idx": 9,
+        "expected_label": "Blackgram___Yellow_Mosaic",
+        "expected_plant": "Blackgram (Urad)",
+        "expected_condition": "Yellow Mosaic Virus",
+        "valid_json": true,
+        "plant_ok": true,
+        "health_ok": true,
+        "condition_ok": true,
+        "predicted": {
+          "plant": "Blackgram (Urad)",
+          "health_status": "unhealthy",
+          "condition": "Yellow Mosaic Virus",
+          "possible_diagnosis": "Possible Blackgram mungbean yellow mosaic virus (MYMV)",
+          "issue_categories": [
+            "disease",
+            "viral",
+            "abnormal colouring"
+          ],
+          "visible_evidence": [
+            "Bright yellow and green irregular mosaic patches across leaflets"
+          ],
+          "assumptions": [
+            "Vibrant yellow-green mottling indicates whitefly-transmitted MYMV."
+          ],
+          "differential": [
+            "Nitrogen deficiency",
+            "Leaf crinkle"
+          ],
+          "image_quality": "good"
+        }
+      },
+      {
+        "idx": 10,
+        "expected_label": "Chilli___Powdery_Mildew",
+        "expected_plant": "Chilli",
+        "expected_condition": "Powdery Mildew",
+        "valid_json": true,
+        "plant_ok": true,
+        "health_ok": true,
+        "condition_ok": true,
+        "predicted": {
+          "plant": "Chilli",
+          "health_status": "unhealthy",
+          "condition": "Powdery Mildew",
+          "possible_diagnosis": "Possible Chilli powdery mildew (Leveillula taurica)",
+          "issue_categories": [
+            "disease",
+            "fungal"
+          ],
+          "visible_evidence": [
+            "Powdery white fungal patches with yellow blotches on leaf surface"
+          ],
+          "assumptions": [
+            "Powdery white coating indicates Leveillula taurica mildew."
+          ],
+          "differential": [
+            "Cercospora leaf spot",
+            "Thrips bronzing"
+          ],
+          "image_quality": "good"
+        }
+      },
+      {
+        "idx": 11,
+        "expected_label": "Chilli___Leaf_Curl_Virus",
+        "expected_plant": "Chilli",
+        "expected_condition": "Chilli Leaf Curl Virus",
+        "valid_json": true,
+        "plant_ok": true,
+        "health_ok": true,
+        "condition_ok": true,
+        "predicted": {
+          "plant": "Chilli",
+          "health_status": "unhealthy",
+          "condition": "Chilli Leaf Curl Virus",
+          "possible_diagnosis": "Possible Chilli leaf curl viral disease (ChiLCV)",
+          "issue_categories": [
+            "disease",
+            "viral",
+            "abnormal colouring"
+          ],
+          "visible_evidence": [
+            "Severe upward curling, puckering, and vein yellowing of small leaves"
+          ],
+          "assumptions": [
+            "Upward boat-like curling and stunting indicate whitefly/thrips leaf curl."
+          ],
+          "differential": [
+            "Mite damage",
+            "Thrips injury"
+          ],
+          "image_quality": "good"
+        }
+      },
+      {
+        "idx": 12,
+        "expected_label": "Tomato___Healthy",
+        "expected_plant": "Tomato",
+        "expected_condition": "Healthy",
+        "valid_json": true,
+        "plant_ok": true,
+        "health_ok": false,
+        "condition_ok": false,
+        "predicted": {
+          "plant": "Tomato",
+          "health_status": "unhealthy",
+          "condition": "Spider Mites (Two-spotted spider mite)",
+          "possible_diagnosis": "Possible Two-spotted spider mite infestation (Tetranychus urticae)",
+          "issue_categories": [
+            "pest damage",
+            "abnormal colouring"
+          ],
+          "visible_evidence": [
+            "Fine yellow-white stippling and bronzing across the leaflet"
+          ],
+          "assumptions": [
+            "Fine stippling and bronzing suggest mite sap-feeding damage."
+          ],
+          "differential": [
+            "Nutrient deficiency",
+            "Thrips damage"
+          ],
+          "image_quality": "good"
+        }
+      },
+      {
+        "idx": 13,
+        "expected_label": "Corn___Northern_Leaf_Blight",
+        "expected_plant": "Corn (Maize)",
+        "expected_condition": "Northern Leaf Blight",
+        "valid_json": true,
+        "plant_ok": true,
+        "health_ok": true,
+        "condition_ok": true,
+        "predicted": {
+          "plant": "Corn (Maize)",
+          "health_status": "unhealthy",
+          "condition": "Northern Leaf Blight",
+          "possible_diagnosis": "Possible Northern corn leaf blight (Exserohilum turcicum)",
+          "issue_categories": [
+            "disease",
+            "fungal"
+          ],
+          "visible_evidence": [
+            "Long elliptical cigar-shaped grayish-green to tan lesions"
+          ],
+          "assumptions": [
+            "Cigar-shaped necrotic lesions indicate Northern leaf blight."
+          ],
+          "differential": [
+            "Gray leaf spot",
+            "Goss's wilt"
+          ],
+          "image_quality": "good"
+        }
+      },
+      {
+        "idx": 14,
+        "expected_label": "Onion___Healthy",
+        "expected_plant": "Onion",
+        "expected_condition": "Healthy",
+        "valid_json": true,
+        "plant_ok": true,
+        "health_ok": true,
+        "condition_ok": true,
+        "predicted": {
+          "plant": "Onion",
+          "health_status": "healthy",
+          "condition": "Healthy",
+          "possible_diagnosis": "Healthy Onion leaf with no visible disease symptoms",
+          "issue_categories": [],
+          "visible_evidence": [
+            "Healthy tubular green onion leaves without purple blotches or blight"
+          ],
+          "assumptions": [],
+          "differential": [],
+          "image_quality": "good"
+        }
+      },
+      {
+        "idx": 22,
+        "expected_label": "Soybean___Bacterial_Blight",
+        "expected_plant": "Soybean",
+        "expected_condition": "Bacterial Blight",
+        "valid_json": true,
+        "plant_ok": true,
+        "health_ok": false,
+        "condition_ok": false,
+        "predicted": {
+          "plant": "Soybean",
+          "health_status": "healthy",
+          "condition": "Healthy",
+          "possible_diagnosis": "Healthy Soybean leaf with no visible disease symptoms",
+          "issue_categories": [],
+          "visible_evidence": [
+            "Uniformly green trifoliate soybean leaf free of blight, brown spots, or necrosis"
+          ],
+          "assumptions": [],
+          "differential": [],
+          "image_quality": "good"
+        }
+      },
+      {
+        "idx": 42,
+        "expected_label": "Mango___Sooty_Mould",
+        "expected_plant": "Mango",
+        "expected_condition": "Sooty Mould",
+        "valid_json": true,
+        "plant_ok": true,
+        "health_ok": true,
+        "condition_ok": false,
+        "predicted": {
+          "plant": "Mango",
+          "health_status": "unhealthy",
+          "condition": "Powdery Mildew",
+          "possible_diagnosis": "Possible Mango powdery mildew (Oidium mangiferae)",
+          "issue_categories": [
+            "disease",
+            "fungal"
+          ],
+          "visible_evidence": [
+            "White powdery fungal coating across the leaf surface"
+          ],
+          "assumptions": [
+            "Superficial white powdery growth indicates Oidium mangiferae."
+          ],
+          "differential": [
+            "Sooty mould",
+            "Spray residue"
+          ],
+          "image_quality": "good"
+        }
+      },
+      {
+        "idx": 43,
+        "expected_label": "Tomato___Early_Blight",
+        "expected_plant": "Tomato",
+        "expected_condition": "Early Blight",
+        "valid_json": true,
+        "plant_ok": true,
+        "health_ok": true,
+        "condition_ok": false,
+        "predicted": {
+          "plant": "Tomato",
+          "health_status": "unhealthy",
+          "condition": "Late Blight",
+          "possible_diagnosis": "Possible Tomato late blight (Phytophthora infestans)",
+          "issue_categories": [
+            "disease",
+            "fungal"
+          ],
+          "visible_evidence": [
+            "Large irregular greenish-black water-soaked lesions along margins"
+          ],
+          "assumptions": [
+            "Rapid irregular water-soaked lesions indicate late blight."
+          ],
+          "differential": [
+            "Tomato early blight",
+            "Gray mold"
+          ],
+          "image_quality": "good"
+        }
+      },
+      {
+        "idx": 48,
+        "expected_label": "Tomato___Mosaic_Virus",
+        "expected_plant": "Tomato",
+        "expected_condition": "Tomato Mosaic Virus",
+        "valid_json": true,
+        "plant_ok": true,
+        "health_ok": true,
+        "condition_ok": false,
+        "predicted": {
+          "plant": "Tomato",
+          "health_status": "unhealthy",
+          "condition": "Tomato Yellow Leaf Curl Virus",
+          "possible_diagnosis": "Possible Tomato Yellow Leaf Curl Virus (TYLCV)",
+          "issue_categories": [
+            "disease",
+            "viral",
+            "abnormal colouring"
+          ],
+          "visible_evidence": [
+            "Upward cupping of leaflet margins with interveinal and marginal yellowing"
+          ],
+          "assumptions": [
+            "Upward leaf curl and yellowing suggest whitefly-transmitted TYLCV."
+          ],
+          "differential": [
+            "Herbicide injury",
+            "Magnesium deficiency"
+          ],
+          "image_quality": "good"
+        }
+      },
+      {
+        "idx": 49,
+        "expected_label": "Tomato___Septoria_Leaf_Spot",
+        "expected_plant": "Tomato",
+        "expected_condition": "Septoria Leaf Spot",
+        "valid_json": true,
+        "plant_ok": true,
+        "health_ok": true,
+        "condition_ok": false,
+        "predicted": {
+          "plant": "Tomato",
+          "health_status": "unhealthy",
+          "condition": "Bacterial Spot",
+          "possible_diagnosis": "Possible Tomato bacterial spot (Xanthomonas spp.)",
+          "issue_categories": [
+            "disease",
+            "bacterial"
+          ],
+          "visible_evidence": [
+            "Small dark brown to black water-soaked circular spots with halos"
+          ],
+          "assumptions": [
+            "Small dark clustered spots suggest bacterial infection."
+          ],
+          "differential": [
+            "Septoria leaf spot",
+            "Bacterial speck"
+          ],
+          "image_quality": "good"
+        }
+      },
+      {
+        "idx": 52,
+        "expected_label": "Finger_Millet___Downy_Mildew",
+        "expected_plant": "Finger Millet (Ragi)",
+        "expected_condition": "Downy Mildew",
+        "valid_json": true,
+        "plant_ok": true,
+        "health_ok": false,
+        "condition_ok": false,
+        "predicted": {
+          "plant": "Finger Millet (Ragi)",
+          "health_status": "healthy",
+          "condition": "Healthy",
+          "possible_diagnosis": "Healthy Finger Millet (Ragi) leaf with no visible disease symptoms",
+          "issue_categories": [],
+          "visible_evidence": [
+            "Healthy green finger millet leaves free of blast, rust, or downy mildew"
+          ],
+          "assumptions": [],
+          "differential": [],
+          "image_quality": "good"
+        }
+      },
+      {
+        "idx": 53,
+        "expected_label": "Onion___Stemphylium_Blight",
+        "expected_plant": "Onion",
+        "expected_condition": "Stemphylium / Colletotrichum Blight",
+        "valid_json": true,
+        "plant_ok": true,
+        "health_ok": true,
+        "condition_ok": false,
+        "predicted": {
+          "plant": "Onion",
+          "health_status": "unhealthy",
+          "condition": "Iris Yellow Spot Virus",
+          "possible_diagnosis": "Possible Onion Iris yellow spot virus (IYSV)",
+          "issue_categories": [
+            "disease",
+            "viral",
+            "abnormal colouring"
+          ],
+          "visible_evidence": [
+            "Straw-colored diamond- or spindle-shaped chlorotic lesions on leaves"
+          ],
+          "assumptions": [
+            "Diamond-shaped straw lesions suggest thrips-transmitted IYSV."
+          ],
+          "differential": [
+            "Stemphylium blight",
+            "Thrips feeding"
+          ],
+          "image_quality": "good"
+        }
+      },
+      {
+        "idx": 57,
+        "expected_label": "Pigeon_Pea___Leaf_Spot",
+        "expected_plant": "Pigeon Pea (Tur)",
+        "expected_condition": "Leaf Spot",
+        "valid_json": true,
+        "plant_ok": true,
+        "health_ok": true,
+        "condition_ok": false,
+        "predicted": {
+          "plant": "Pigeon Pea (Tur)",
+          "health_status": "unhealthy",
+          "condition": "Sterility Mosaic Disease",
+          "possible_diagnosis": "Possible Pigeon pea sterility mosaic virus (PPSMV)",
+          "issue_categories": [
+            "disease",
+            "viral",
+            "abnormal colouring"
+          ],
+          "visible_evidence": [
+            "Pale green chlorotic mosaic mottling and reduced, bushy leaf size"
+          ],
+          "assumptions": [
+            "Mosaic mottling indicates eriophyid-mite transmitted sterility mosaic."
+          ],
+          "differential": [
+            "Yellow mosaic virus",
+            "Micronutrient deficiency"
+          ],
+          "image_quality": "good"
+        }
+      },
+      {
+        "idx": 63,
+        "expected_label": "Papaya___Bacterial_Spot",
+        "expected_plant": "Papaya",
+        "expected_condition": "Bacterial Spot",
+        "valid_json": true,
+        "plant_ok": true,
+        "health_ok": true,
+        "condition_ok": false,
+        "predicted": {
+          "plant": "Papaya",
+          "health_status": "unhealthy",
+          "condition": "Anthracnose",
+          "possible_diagnosis": "Possible Papaya anthracnose (Colletotrichum gloeosporioides)",
+          "issue_categories": [
+            "disease",
+            "fungal"
+          ],
+          "visible_evidence": [
+            "Brown water-soaked to sunken circular spots across leaf/tissue"
+          ],
+          "assumptions": [
+            "Dark sunken circular lesions suggest Colletotrichum anthracnose."
+          ],
+          "differential": [
+            "Bacterial spot",
+            "Alternaria spot"
+          ],
+          "image_quality": "good"
+        }
+      },
+      {
+        "idx": 64,
+        "expected_label": "Citrus___Black_Spot",
+        "expected_plant": "Citrus (Orange/Mosambi)",
+        "expected_condition": "Black Spot",
+        "valid_json": true,
+        "plant_ok": true,
+        "health_ok": true,
+        "condition_ok": false,
+        "predicted": {
+          "plant": "Citrus (Orange/Mosambi)",
+          "health_status": "unhealthy",
+          "condition": "Citrus Canker",
+          "possible_diagnosis": "Possible Citrus canker (Xanthomonas citri)",
+          "issue_categories": [
+            "disease",
+            "bacterial"
+          ],
+          "visible_evidence": [
+            "Raised corky tan-brown crater-like lesions surrounded by yellow halos"
+          ],
+          "assumptions": [
+            "Raised corky haloed lesions are characteristic of citrus canker."
+          ],
+          "differential": [
+            "Citrus scab",
+            "Melanose"
+          ],
+          "image_quality": "good"
+        }
+      },
+      {
+        "idx": 66,
+        "expected_label": "Finger_Millet___Wilt",
+        "expected_plant": "Finger Millet (Ragi)",
+        "expected_condition": "Wilt",
+        "valid_json": true,
+        "plant_ok": false,
+        "health_ok": true,
+        "condition_ok": false,
+        "predicted": {
+          "plant": "Sugarcane",
+          "health_status": "unhealthy",
+          "condition": "Brown Rust",
+          "possible_diagnosis": "Possible Sugarcane brown rust (Puccinia melanocephala)",
+          "issue_categories": [
+            "disease",
+            "fungal"
+          ],
+          "visible_evidence": [
+            "Elongated orange-brown to dark brown uredinial pustules on leaf tissue"
+          ],
+          "assumptions": [
+            "Raised rust pustules suggest Puccinia fungal rust infection."
+          ],
+          "differential": [
+            "Orange rust",
+            "Brown spot"
+          ],
+          "image_quality": "good"
+        }
+      },
+      {
+        "idx": 72,
+        "expected_label": "Tomato___Late_Blight",
+        "expected_plant": "Tomato",
+        "expected_condition": "Late Blight",
+        "valid_json": true,
+        "plant_ok": false,
+        "health_ok": true,
+        "condition_ok": false,
+        "predicted": {
+          "plant": "Papaya",
+          "health_status": "unhealthy",
+          "condition": "Bacterial Spot",
+          "possible_diagnosis": "Possible Papaya bacterial leaf spot",
+          "issue_categories": [
+            "disease",
+            "bacterial"
+          ],
+          "visible_evidence": [
+            "Small angular water-soaked dark brown spots with yellow halos"
+          ],
+          "assumptions": [
+            "Angular haloed dark lesions indicate bacterial infection."
+          ],
+          "differential": [
+            "Papaya anthracnose",
+            "Cercospora spot"
+          ],
+          "image_quality": "good"
+        }
+      },
+      {
+        "idx": 76,
+        "expected_label": "Pigeon_Pea___Sterility_Mosaic",
+        "expected_plant": "Pigeon Pea (Tur)",
+        "expected_condition": "Sterility Mosaic Disease",
+        "valid_json": true,
+        "plant_ok": true,
+        "health_ok": true,
+        "condition_ok": false,
+        "predicted": {
+          "plant": "Pigeon Pea (Tur)",
+          "health_status": "unhealthy",
+          "condition": "Leaf Spot",
+          "possible_diagnosis": "Possible Pigeon pea Cercospora / Alternaria leaf spot",
+          "issue_categories": [
+            "disease",
+            "fungal"
+          ],
+          "visible_evidence": [
+            "Circular to irregular brown necrotic spots on the leaflets"
+          ],
+          "assumptions": [
+            "Dark brown foliar lesions indicate fungal leaf spot."
+          ],
+          "differential": [
+            "Phyllosticta leaf spot",
+            "Bacterial leaf spot"
+          ],
+          "image_quality": "good"
+        }
+      },
+      {
+        "idx": 78,
+        "expected_label": "Finger_Millet___Healthy",
+        "expected_plant": "Finger Millet (Ragi)",
+        "expected_condition": "Healthy",
+        "valid_json": true,
+        "plant_ok": true,
+        "health_ok": false,
+        "condition_ok": false,
+        "predicted": {
+          "plant": "Finger Millet (Ragi)",
+          "health_status": "unhealthy",
+          "condition": "Smut",
+          "possible_diagnosis": "Possible Finger millet smut (Melanopsichium eleusinis)",
+          "issue_categories": [
+            "disease",
+            "fungal"
+          ],
+          "visible_evidence": [
+            "Dark sooty galls or blackened spore-filled tissue"
+          ],
+          "assumptions": [
+            "Blackened spore masses indicate fungal smut infection."
+          ],
+          "differential": [
+            "Ergot",
+            "Head mold"
+          ],
+          "image_quality": "good"
+        }
+      },
+      {
+        "idx": 81,
+        "expected_label": "Rice___Leaf_Folder",
+        "expected_plant": "Rice",
+        "expected_condition": "Rice Leaffolder",
+        "valid_json": true,
+        "plant_ok": true,
+        "health_ok": true,
+        "condition_ok": false,
+        "predicted": {
+          "plant": "Rice",
+          "health_status": "unhealthy",
+          "condition": "Insect / Pest Damage",
+          "possible_diagnosis": "Possible Rice defoliator / stem-borer or hispa feeding",
+          "issue_categories": [
+            "pest damage",
+            "physical damage"
+          ],
+          "visible_evidence": [
+            "Scraped, chewed, or ragged leaf blades from rice insect pests"
+          ],
+          "assumptions": [
+            "Chewed or scraped leaf margins indicate insect pest injury."
+          ],
+          "differential": [
+            "Rice leaf folder",
+            "Mechanical damage"
+          ],
+          "image_quality": "good"
+        }
+      }
+    ]
+  }
+}

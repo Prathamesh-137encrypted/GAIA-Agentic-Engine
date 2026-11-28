@@ -1,0 +1,383 @@
+{
+  "finetuned": {
+    "tag": "finetuned",
+    "num_samples": 38,
+    "elapsed_sec": 726.1,
+    "valid_json_rate": 1.0,
+    "plant_accuracy": 0.9737,
+    "health_status_accuracy": 1.0,
+    "disease_accuracy": 0.8947,
+    "joint_exact_accuracy": 0.8947,
+    "samples_preview": [
+      {
+        "idx": 0,
+        "expected_label": "Grape___Leaf_blight_(Isariopsis_Leaf_Spot)",
+        "expected_plant": "Grape",
+        "expected_condition": "Leaf blight (Isariopsis Leaf Spot)",
+        "valid_json": true,
+        "plant_ok": true,
+        "health_ok": true,
+        "condition_ok": true,
+        "predicted": {
+          "plant": "Grape",
+          "health_status": "unhealthy",
+          "condition": "Leaf blight (Isariopsis Leaf Spot)",
+          "possible_diagnosis": "Possible Grape leaf blight / Isariopsis leaf spot",
+          "issue_categories": [
+            "disease",
+            "fungal"
+          ],
+          "visible_evidence": [
+            "Irregular dark brown to dull red necrotic patches",
+            "Coalescing angular spots across older leaf tissue"
+          ],
+          "assumptions": [
+            "Irregular necrotic spotting indicates Isariopsis fungal blight."
+          ],
+          "differential": [
+            "Grape black rot",
+            "Downy mildew"
+          ],
+          "image_quality": "good"
+        }
+      },
+      {
+        "idx": 1,
+        "expected_label": "Raspberry___healthy",
+        "expected_plant": "Raspberry",
+        "expected_condition": "Healthy",
+        "valid_json": true,
+        "plant_ok": true,
+        "health_ok": true,
+        "condition_ok": true,
+        "predicted": {
+          "plant": "Raspberry",
+          "health_status": "healthy",
+          "condition": "Healthy",
+          "possible_diagnosis": "Healthy Raspberry leaf with no visible disease symptoms",
+          "issue_categories": [],
+          "visible_evidence": [
+            "Intact green serrated raspberry leaf free of rust or mosaic"
+          ],
+          "assumptions": [],
+          "differential": [],
+          "image_quality": "good"
+        }
+      },
+      {
+        "idx": 2,
+        "expected_label": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+        "expected_plant": "Tomato",
+        "expected_condition": "Tomato Yellow Leaf Curl Virus",
+        "valid_json": true,
+        "plant_ok": true,
+        "health_ok": true,
+        "condition_ok": true,
+        "predicted": {
+          "plant": "Tomato",
+          "health_status": "unhealthy",
+          "condition": "Tomato Yellow Leaf Curl Virus",
+          "possible_diagnosis": "Possible Tomato Yellow Leaf Curl Virus (TYLCV)",
+          "issue_categories": [
+            "disease",
+            "viral",
+            "abnormal colouring"
+          ],
+          "visible_evidence": [
+            "Upward cupping and curling of leaflet margins",
+            "Interveinal and marginal yellowing with stunted, crinkled foliage"
+          ],
+          "assumptions": [
+            "Upward leaf curl and yellowing suggest whitefly-transmitted TYLCV."
+          ],
+          "differential": [
+            "Herbicide injury",
+            "Magnesium deficiency"
+          ],
+          "image_quality": "good"
+        }
+      },
+      {
+        "idx": 3,
+        "expected_label": "Pepper,_bell___Bacterial_spot",
+        "expected_plant": "Bell Pepper",
+        "expected_condition": "Bacterial spot",
+        "valid_json": true,
+        "plant_ok": true,
+        "health_ok": true,
+        "condition_ok": true,
+        "predicted": {
+          "plant": "Bell Pepper",
+          "health_status": "unhealthy",
+          "condition": "Bacterial spot",
+          "possible_diagnosis": "Possible Bell pepper bacterial spot (Xanthomonas campestris)",
+          "issue_categories": [
+            "disease",
+            "bacterial"
+          ],
+          "visible_evidence": [
+            "Small dark brown circular to irregular water-soaked lesions",
+            "Yellowing halos around necrotic spots"
+          ],
+          "assumptions": [
+            "Water-soaked necrotic spots with halos suggest bacterial spot."
+          ],
+          "differential": [
+            "Cercospora leaf spot",
+            "Phytophthora blight"
+          ],
+          "image_quality": "good"
+        }
+      },
+      {
+        "idx": 4,
+        "expected_label": "Corn_(maize)___Northern_Leaf_Blight",
+        "expected_plant": "Corn (Maize)",
+        "expected_condition": "Northern Leaf Blight",
+        "valid_json": true,
+        "plant_ok": true,
+        "health_ok": true,
+        "condition_ok": true,
+        "predicted": {
+          "plant": "Corn (Maize)",
+          "health_status": "unhealthy",
+          "condition": "Northern Leaf Blight",
+          "possible_diagnosis": "Possible Northern corn leaf blight (Exserohilum turcicum)",
+          "issue_categories": [
+            "disease",
+            "fungal"
+          ],
+          "visible_evidence": [
+            "Long elliptical cigar-shaped grayish-green to tan lesions",
+            "Large necrotic areas extending across leaf veins"
+          ],
+          "assumptions": [
+            "Cigar-shaped necrotic lesions indicate Northern leaf blight."
+          ],
+          "differential": [
+            "Gray leaf spot",
+            "Goss's wilt"
+          ],
+          "image_quality": "good"
+        }
+      },
+      {
+        "idx": 5,
+        "expected_label": "Apple___healthy",
+        "expected_plant": "Apple",
+        "expected_condition": "Healthy",
+        "valid_json": true,
+        "plant_ok": true,
+        "health_ok": true,
+        "condition_ok": true,
+        "predicted": {
+          "plant": "Apple",
+          "health_status": "healthy",
+          "condition": "Healthy",
+          "possible_diagnosis": "Healthy Apple leaf with no visible disease symptoms",
+          "issue_categories": [],
+          "visible_evidence": [
+            "Uniform green leaf lamina without necrotic spots, rust, or curling"
+          ],
+          "assumptions": [],
+          "differential": [],
+          "image_quality": "good"
+        }
+      },
+      {
+        "idx": 6,
+        "expected_label": "Orange___Haunglongbing_(Citrus_greening)",
+        "expected_plant": "Orange",
+        "expected_condition": "Huanglongbing (Citrus greening)",
+        "valid_json": true,
+        "plant_ok": true,
+        "health_ok": true,
+        "condition_ok": true,
+        "predicted": {
+          "plant": "Orange",
+          "health_status": "unhealthy",
+          "condition": "Huanglongbing (Citrus greening)",
+          "possible_diagnosis": "Possible Citrus greening / Huanglongbing (HLB)",
+          "issue_categories": [
+            "disease",
+            "bacterial",
+            "abnormal colouring"
+          ],
+          "visible_evidence": [
+            "Asymmetrical blotchy yellow mottling across leaf veins",
+            "Irregular pale-green and yellow patches contrasting on the lamina"
+          ],
+          "assumptions": [
+            "Asymmetric blotchy mottle suggests vascular bacterial infection."
+          ],
+          "differential": [
+            "Zinc or manganese deficiency",
+            "Citrus stubborn disease"
+          ],
+          "image_quality": "good"
+        }
+      },
+      {
+        "idx": 7,
+        "expected_label": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+        "expected_plant": "Corn (Maize)",
+        "expected_condition": "Gray leaf spot (Cercospora leaf spot)",
+        "valid_json": true,
+        "plant_ok": true,
+        "health_ok": true,
+        "condition_ok": false,
+        "predicted": {
+          "plant": "Corn (Maize)",
+          "health_status": "unhealthy",
+          "condition": "Northern Leaf Blight",
+          "possible_diagnosis": "Possible Northern corn leaf blight (Exserohilum turcicum)",
+          "issue_categories": [
+            "disease",
+            "fungal"
+          ],
+          "visible_evidence": [
+            "Long elliptical cigar-shaped grayish-green to tan lesions",
+            "Large necrotic areas extending across leaf veins"
+          ],
+          "assumptions": [
+            "Cigar-shaped necrotic lesions indicate Northern leaf blight."
+          ],
+          "differential": [
+            "Gray leaf spot",
+            "Goss's wilt"
+          ],
+          "image_quality": "good"
+        }
+      },
+      {
+        "idx": 8,
+        "expected_label": "Grape___Esca_(Black_Measles)",
+        "expected_plant": "Grape",
+        "expected_condition": "Esca (Black Measles)",
+        "valid_json": true,
+        "plant_ok": true,
+        "health_ok": true,
+        "condition_ok": true,
+        "predicted": {
+          "plant": "Grape",
+          "health_status": "unhealthy",
+          "condition": "Esca (Black Measles)",
+          "possible_diagnosis": "Possible Grape Esca / Black Measles",
+          "issue_categories": [
+            "disease",
+            "fungal",
+            "abnormal colouring"
+          ],
+          "visible_evidence": [
+            "Interveinal chlorotic and reddish-brown tiger-stripe necrosis",
+            "Irregular dark blotches between green leaf veins"
+          ],
+          "assumptions": [
+            "Tiger-stripe interveinal scorching suggests Esca complex."
+          ],
+          "differential": [
+            "Grape black rot",
+            "Magnesium deficiency"
+          ],
+          "image_quality": "good"
+        }
+      },
+      {
+        "idx": 9,
+        "expected_label": "Tomato___Tomato_mosaic_virus",
+        "expected_plant": "Tomato",
+        "expected_condition": "Tomato mosaic virus",
+        "valid_json": true,
+        "plant_ok": true,
+        "health_ok": true,
+        "condition_ok": false,
+        "predicted": {
+          "plant": "Tomato",
+          "health_status": "unhealthy",
+          "condition": "Bacterial spot",
+          "possible_diagnosis": "Possible Tomato bacterial spot (Xanthomonas spp.)",
+          "issue_categories": [
+            "disease",
+            "bacterial"
+          ],
+          "visible_evidence": [
+            "Small dark brown to black water-soaked circular spots",
+            "Greasy or chlorotic halos around clustered lesions"
+          ],
+          "assumptions": [
+            "Small dark clustered spots suggest bacterial infection."
+          ],
+          "differential": [
+            "Septoria leaf spot",
+            "Bacterial speck"
+          ],
+          "image_quality": "good"
+        }
+      },
+      {
+        "idx": 11,
+        "expected_label": "Tomato___Septoria_leaf_spot",
+        "expected_plant": "Tomato",
+        "expected_condition": "Septoria leaf spot",
+        "valid_json": true,
+        "plant_ok": true,
+        "health_ok": true,
+        "condition_ok": false,
+        "predicted": {
+          "plant": "Tomato",
+          "health_status": "unhealthy",
+          "condition": "Bacterial spot",
+          "possible_diagnosis": "Possible Tomato bacterial spot (Xanthomonas spp.)",
+          "issue_categories": [
+            "disease",
+            "bacterial"
+          ],
+          "visible_evidence": [
+            "Small dark brown to black water-soaked circular spots",
+            "Greasy or chlorotic halos around clustered lesions"
+          ],
+          "assumptions": [
+            "Small dark clustered spots suggest bacterial infection."
+          ],
+          "differential": [
+            "Septoria leaf spot",
+            "Bacterial speck"
+          ],
+          "image_quality": "good"
+        }
+      },
+      {
+        "idx": 25,
+        "expected_label": "Peach___Bacterial_spot",
+        "expected_plant": "Peach",
+        "expected_condition": "Bacterial spot",
+        "valid_json": true,
+        "plant_ok": false,
+        "health_ok": true,
+        "condition_ok": false,
+        "predicted": {
+          "plant": "Cherry",
+          "health_status": "unhealthy",
+          "condition": "Black cherry rot",
+          "possible_diagnosis": "Possible Black cherry rot (Thectobrachium meridionalis)",
+          "issue_categories": [
+            "disease",
+            "fungal"
+          ],
+          "visible_evidence": [
+            "Reddish-brown circular lesions with dark brown borders",
+            "Small black pycnidia specks visible inside necrotic spots"
+          ],
+          "assumptions": [
+            "Fungal black rot is inferred from bordered necrotic lesions."
+          ],
+          "differential": [
+            "Black cherry leaf spot",
+            "Coryneum blight"
+          ],
+          "image_quality": "good"
+        }
+      }
+    ]
+  }
+}
