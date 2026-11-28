@@ -3,16 +3,24 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from gaia.agents.agent_context import AgentContext
 from gaia.api.auth import get_container
 from gaia.container import Container
 from gaia.providers.embedder import validate_embedder_compatibility
+from gaia.providers.text_llm import validate_text_llm_provider
 from gaia.services.vision_diagnosis import HybridReadinessReport
 from gaia_vlm.maharashtra_schema import MAHARASHTRA_CLASSES, list_crops
 
 router = APIRouter(tags=["Operational"])
+
+
+class TextLLMReadinessSchema(BaseModel):
+    configured: bool
+    provider: str = "none"
+    model: str | None = None
+    reason: str | None = None
 
 
 class FarmDataReadinessSchema(BaseModel):
@@ -36,7 +44,9 @@ class EmbedderReadinessSchema(BaseModel):
 class EngineReadinessResponse(BaseModel):
     status: str
     service: str = "gaia-agentic-engine"
+    agents: dict[str, bool] = Field(default_factory=dict)
     vision: HybridReadinessReport
+    text_llm: TextLLMReadinessSchema
     farm_data: FarmDataReadinessSchema
     embedder: EmbedderReadinessSchema
     providers: dict[str, bool]
@@ -46,7 +56,10 @@ class EngineCapabilitiesResponse(BaseModel):
     service: str = "gaia-agentic-engine"
     stateless: bool = True
     agents: list[str]
+    agent_a_operational: bool = False
     agent_b_tools: list[str]
+    agent_a_tools: list[str] = Field(default_factory=list)
+    agent_a_modes: list[str] = Field(default_factory=lambda: ["query_my_farm", "open_ended"])
     supported_crops_count: int
     supported_classes_count: int
     supported_languages: list[str]
@@ -65,6 +78,13 @@ def health() -> dict[str, str]:
 @router.get("/readiness", response_model=EngineReadinessResponse)
 async def readiness(container: Container = Depends(get_container)) -> EngineReadinessResponse:
     vision_rep = container.vision_service.readiness()
+    text_ok, text_prov, text_model, text_reason = validate_text_llm_provider(container.text_llm_provider)
+    text_rep = TextLLMReadinessSchema(
+        configured=text_ok,
+        provider=text_prov,
+        model=text_model,
+        reason=text_reason,
+    )
 
     if container.farm_provider is None:
         farm_rep = FarmDataReadinessSchema(
@@ -107,9 +127,12 @@ async def readiness(container: Container = Depends(get_container)) -> EngineRead
         t = tool_map.get(name)
         providers[name] = bool(t and t.is_available(dummy_ctx)[0])
 
+    overall_status = "ready" if vision_rep.ready else ("degraded" if text_ok else "unavailable")
     return EngineReadinessResponse(
-        status="ready" if vision_rep.ready else "degraded",
+        status=overall_status,
+        agents={"agent_b": vision_rep.ready, "agent_a": text_ok},
         vision=vision_rep,
+        text_llm=text_rep,
         farm_data=farm_rep,
         embedder=embedder_rep,
         providers=providers,
@@ -118,10 +141,15 @@ async def readiness(container: Container = Depends(get_container)) -> EngineRead
 
 @router.get("/capabilities", response_model=EngineCapabilitiesResponse)
 def capabilities(container: Container = Depends(get_container)) -> EngineCapabilitiesResponse:
-    tools = [t.name for t in container.registry.list_for_agent("agent_b")]
+    b_tools = [t.name for t in container.registry.list_for_agent("agent_b")]
+    a_tools = [t.name for t in container.registry.list_for_agent("agent_a")]
+    a_ready = container.agent_a.is_operational()
+    agents = ["agent_b", "agent_a"] if a_ready else ["agent_b"]
     return EngineCapabilitiesResponse(
-        agents=["agent_b"],
-        agent_b_tools=tools,
+        agents=agents,
+        agent_a_operational=a_ready,
+        agent_b_tools=b_tools,
+        agent_a_tools=a_tools,
         supported_crops_count=len(list_crops()),
         supported_classes_count=len(MAHARASHTRA_CLASSES),
         supported_languages=["mr", "hi", "en", "ta", "kn"],

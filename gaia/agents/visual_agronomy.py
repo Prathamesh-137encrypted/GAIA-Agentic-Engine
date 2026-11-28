@@ -31,7 +31,7 @@ from gaia.tools.farm.semantic_search import FarmSemanticSearchTool
 from gaia.tools.farm.telemetry_query import FarmTelemetryQueryTool
 from gaia.tools.language.translation import TranslationProviderProtocol, TranslationTool
 from gaia.tools.location.nearby_agri_shops import NearbyAgriShopsTool, PlacesProviderProtocol
-from gaia.tools.registry import AGENT_B_ALLOWLIST, ToolRegistry
+from gaia.tools.registry import AGENT_A_ALLOWLIST, AGENT_B_ALLOWLIST, ToolRegistry
 from gaia.tools.research.remedy_research import RemedyResearchTool
 from gaia.tools.research.treatment_verification import TreatmentVerificationTool
 from gaia.tools.research.web_search import WebSearchProviderProtocol, WebSearchTool
@@ -89,6 +89,7 @@ def build_default_tool_registry(
         "agent_b",
         AGENT_B_ALLOWLIST if vision_service is not None else [t for t in AGENT_B_ALLOWLIST if t != "vision_diagnosis"],
     )
+    registry.grant_agent_allowlist("agent_a", AGENT_A_ALLOWLIST)
     return registry
 
 

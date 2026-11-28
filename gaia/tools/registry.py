@@ -26,6 +26,18 @@ AGENT_B_ALLOWLIST: tuple[str, ...] = (
     "translation",
 )
 
+AGENT_A_ALLOWLIST: tuple[str, ...] = (
+    "farm_telemetry_query",
+    "farm_semantic_search",
+    "farm_coverage",
+    "farm_context",
+    "web_search",
+    "remedy_research",
+    "treatment_verification",
+    "weather",
+    "translation",
+)
+
 
 class ToolRegistry:
     """Central reusable registry with strict per-agent tool allowlists."""

@@ -4,14 +4,19 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from gaia.agents.agent_a.assistant import FarmAssistantAgent
 from gaia.agents.visual_agronomy import VisualAgronomyAgent, build_default_tool_registry
 from gaia.config import Settings, get_settings
 from gaia.providers.embedder import EmbeddingConfig, QueryEmbedderProtocol
 from gaia.providers.farm_data.backend_api import BackendApiFarmDataProvider
 from gaia.providers.farm_data.base import FarmDataProvider
 from gaia.providers.farm_data.postgres import PostgresFarmDataProvider
+from gaia.providers.text_llm import OpenAICompatibleTextLLMProvider, TextLLMProvider
 from gaia.services.vision_diagnosis import VisionDiagnosisService
+from gaia.tools.environment.weather import WeatherProviderProtocol
+from gaia.tools.language.translation import TranslationProviderProtocol
 from gaia.tools.registry import ToolRegistry
+from gaia.tools.research.web_search import WebSearchProviderProtocol
 
 
 def build_farm_provider_from_settings(settings: Settings) -> FarmDataProvider | None:
@@ -32,17 +37,32 @@ def build_farm_provider_from_settings(settings: Settings) -> FarmDataProvider | 
     )
 
 
+def build_text_llm_provider_from_settings(settings: Settings) -> TextLLMProvider | None:
+    """Instantiate configured TextLLMProvider when explicitly enabled in settings."""
+    mode = (settings.text_llm_provider or "none").strip().lower()
+    if mode == "openai_compatible" and settings.text_llm_model and settings.text_llm_base_url and settings.text_llm_api_key:
+        return OpenAICompatibleTextLLMProvider(
+            model=settings.text_llm_model,
+            base_url=settings.text_llm_base_url,
+            api_key=settings.text_llm_api_key,
+            timeout_sec=settings.text_llm_timeout_sec,
+        )
+    return None
+
+
 @dataclass
 class Container:
-    """Engine DI container wiring VisionDiagnosisService, FarmDataProvider, Tools, and Agent B."""
+    """Engine DI container wiring Vision/Text providers, FarmDataProvider, Tools, Agent B, and Agent A."""
 
     settings: Settings
     vision_service: VisionDiagnosisService
     farm_provider: FarmDataProvider | None
     embedder: QueryEmbedderProtocol | None
     embedding_config: EmbeddingConfig
+    text_llm_provider: TextLLMProvider | None
     registry: ToolRegistry
     agent: VisualAgronomyAgent
+    agent_a: FarmAssistantAgent
 
     @classmethod
     def build(
@@ -52,6 +72,10 @@ class Container:
         vision_service: VisionDiagnosisService | None = None,
         farm_provider: FarmDataProvider | None = None,
         embedder: QueryEmbedderProtocol | None = None,
+        text_llm_provider: TextLLMProvider | None = None,
+        web_search_provider: WebSearchProviderProtocol | None = None,
+        weather_provider: WeatherProviderProtocol | None = None,
+        translation_provider: TranslationProviderProtocol | None = None,
         registry: ToolRegistry | None = None,
     ) -> Container:
         cfg = settings or get_settings()
@@ -61,22 +85,33 @@ class Container:
             if farm_provider is not None
             else build_farm_provider_from_settings(cfg)
         )
+        resolved_text_llm = (
+            text_llm_provider
+            if text_llm_provider is not None
+            else build_text_llm_provider_from_settings(cfg)
+        )
         emb_cfg = cfg.embedding_config()
         reg = registry or build_default_tool_registry(
             vision_service=vis,
             farm_provider=resolved_farm,
             embedder=embedder,
             embedding_config=emb_cfg,
+            web_search_provider=web_search_provider,
+            weather_provider=weather_provider,
+            translation_provider=translation_provider,
         )
-        agent = VisualAgronomyAgent(vision_service=vis, registry=reg)
+        agent_b = VisualAgronomyAgent(vision_service=vis, registry=reg)
+        agent_a = FarmAssistantAgent(registry=reg, text_llm=resolved_text_llm)
         return cls(
             settings=cfg,
             vision_service=vis,
             farm_provider=resolved_farm,
             embedder=embedder,
             embedding_config=emb_cfg,
+            text_llm_provider=resolved_text_llm,
             registry=reg,
-            agent=agent,
+            agent=agent_b,
+            agent_a=agent_a,
         )
 
     async def startup(self) -> None:

@@ -116,6 +116,13 @@ class Settings:
     places_api_key: str | None = field(default_factory=lambda: os.getenv("GAIA_PLACES_API_KEY") or os.getenv("GOOGLE_MAPS_API_KEY") or None)
     translation_api_key: str | None = field(default_factory=lambda: os.getenv("GAIA_TRANSLATION_API_KEY") or None)
 
+    # Optional Text LLM configuration for Agent A (Farm Assistant; none -> unavailable)
+    text_llm_provider: str = field(default_factory=lambda: os.getenv("GAIA_TEXT_LLM_PROVIDER", "none").strip().lower())
+    text_llm_model: str | None = field(default_factory=lambda: os.getenv("GAIA_TEXT_LLM_MODEL") or None)
+    text_llm_base_url: str | None = field(default_factory=lambda: os.getenv("GAIA_TEXT_LLM_BASE_URL") or None)
+    text_llm_api_key: str | None = field(default_factory=lambda: os.getenv("GAIA_TEXT_LLM_API_KEY") or None)
+    text_llm_timeout_sec: float = field(default_factory=lambda: max(1.0, _env_float("GAIA_TEXT_LLM_TIMEOUT_SEC", 20.0)))
+
     def embedding_config(self) -> EmbeddingConfig:
         dist = self.embedding_distance if self.embedding_distance in {"cosine", "l2", "inner_product"} else "cosine"
         return EmbeddingConfig(

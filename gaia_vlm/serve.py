@@ -7,6 +7,7 @@ from contextlib import asynccontextmanager
 import uvicorn
 from fastapi import FastAPI
 
+from gaia.api.agent_a import router as agent_a_router
 from gaia.api.internal_agent_b import router as internal_agent_b_router
 from gaia.api.operational import router as operational_router
 from gaia.config import Settings
@@ -37,6 +38,7 @@ def create_app(
     fastapi_app.state.container = app_container
     fastapi_app.include_router(operational_router)
     fastapi_app.include_router(internal_agent_b_router)
+    fastapi_app.include_router(agent_a_router)
     return fastapi_app
 
 
