@@ -5,7 +5,7 @@ Once Docker/PostgreSQL + Backend Alembic migrations + `provision_agent_reader.sq
   $env:GAIA_RUN_PG_INTEGRATION = "1"
   $env:GAIA_FARM_DATABASE_URL = "postgresql+psycopg://gaia_agent_reader:<pass>@127.0.0.1:5434/gaia_backend"
   $env:GAIA_FARM_SCHEMA_JSON = ...  # or individual GAIA_PG_* variables from docs/agent_integration.md
-  P:\gaia\venv\Scripts\python.exe -m pytest -m integration -k postgres -v
+  .\venv\Scripts\python.exe -m pytest -m integration -k postgres -v
 """
 
 from __future__ import annotations

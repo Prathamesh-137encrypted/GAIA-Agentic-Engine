@@ -545,7 +545,7 @@ def test_timeout_unauthorized_farm_allowlist_language_and_history_isolation() ->
     # Conversation history forwarded cleanly in-memory without writing disk storage
     synth_msgs = llm_hist.calls[-1]["messages"]
     assert any("Cotton in Plot A" in m["content"] for m in synth_msgs)
-    assert not Path("P:/gaia/storage").exists()
+    assert not (Path(__file__).resolve().parents[1] / "storage").exists()
 
     # 3. Allowlist blocks vision_diagnosis, gemini_second_opinion, nearby_agri_shops on agent_a
     reg = build_default_tool_registry(vision_service=None)

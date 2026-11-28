@@ -4,7 +4,7 @@
 
 **Agentic Engine Version:** `3.0.0` (`gaia_vlm.serve`, branch `feat/backend-agent-integration`)
 
-**Scope:** Strictly defines the integration boundary between the **GAIA Backend** (application, auth, storage, ingestion, PostgreSQL/pgvector ownership) and the **GAIA Agentic Engine** (`P:\gaia`, stateless inference + tool orchestration + read-only farm retrieval).
+**Scope:** Strictly defines the integration boundary between the **GAIA Backend** (application, auth, storage, ingestion, PostgreSQL/pgvector ownership) and the **GAIA Agentic Engine** (`GAIA-Agentic-Engine`, stateless inference + tool orchestration + read-only farm retrieval). For concise frontend and cross-repo endpoint specs, see [API_AND_INTEGRATION_CONTRACT.md](API_AND_INTEGRATION_CONTRACT.md) and [FRONTEND_INTEGRATION.md](FRONTEND_INTEGRATION.md).
 
 ---
 
@@ -38,7 +38,7 @@
 > [!NOTE]
 > Manual browser testing routes (`/`, `/crops`, `/diagnose`, `/v1/chat/completions`) are isolated in optional `gaia_vlm.dev_ui` (`create_dev_app()`) and are **not** mounted on `gaia_vlm.serve`.
 
-### 2. Service-to-Service Authentication ([auth.py](file:///P:/gaia/gaia/api/auth.py))
+### 2. Service-to-Service Authentication ([auth.py](../gaia/api/auth.py))
 
 Every call to `POST /internal/v1/agent-b/diagnose` is guarded by `verify_service_caller`:
 - Accepted headers:
@@ -48,14 +48,14 @@ Every call to `POST /internal/v1/agent-b/diagnose` is guarded by `verify_service
 - Verification uses constant-time `hmac.compare_digest`.
 - **Fail-closed behavior:** If `GAIA_SERVICE_AUTH_TOKEN` is unset on the Engine, the endpoint returns HTTP `503 Service Unavailable`.
 
-### 3. Request Contract: `POST /internal/v1/agent-b/diagnose` ([internal_agent_b.py](file:///P:/gaia/gaia/api/internal_agent_b.py))
+### 3. Request Contract: `POST /internal/v1/agent-b/diagnose` ([internal_agent_b.py](../gaia/api/internal_agent_b.py))
 
 `Content-Type: multipart/form-data` with two form parts:
 
 1. **`image`** (required `UploadFile`):
-   - Validated strictly in memory by `VisionDiagnosisService.validate_image_input` ([vision_diagnosis.py](file:///P:/gaia/gaia/services/vision_diagnosis.py)) and discarded immediately after inference.
+   - Validated strictly in memory by `VisionDiagnosisService.validate_image_input` ([vision_diagnosis.py](../gaia/services/vision_diagnosis.py)) and discarded immediately after inference.
    - Default limits: `max_image_bytes = 10485760` (`10 MiB`), `max_image_side = 4096`, `max_image_pixels = 16000000`. EXIF orientation normalized, converted to `RGB`.
-2. **`metadata`** (required JSON string matching `InternalDiagnosisMetadata` in [schemas.py](file:///P:/gaia/gaia/pipeline_b/schemas.py)):
+2. **`metadata`** (required JSON string matching `InternalDiagnosisMetadata` in [schemas.py](../gaia/pipeline_b/schemas.py)):
 
 #### `InternalDiagnosisMetadata` Schema
 
@@ -126,11 +126,11 @@ Key top-level sections returned synchronously by `VisualAgronomyAgent.run`:
 > [!IMPORTANT]
 > **Schema Ownership & Aligned Read-Only Views:**
 >
-> All PostgreSQL extensions (`pgvector`, `pg_trgm`), tables, read-only `agent_*_v` views, indexes, RLS policies, and Alembic migrations are owned exclusively by GAIA Backend (`P:\gaia_backend`). The Engine contains **zero DDL** and leaves `PostgresSchemaMapping` **unconfigured by default** (`backend_schema_not_configured` / `farm_db_not_configured`) until environment mappings are provided.
+> All PostgreSQL extensions (`pgvector`, `pg_trgm`), tables, read-only `agent_*_v` views, indexes, RLS policies, and Alembic migrations are owned exclusively by GAIA Backend (`GAIA-Backend`). The Engine contains **zero DDL** and leaves `PostgresSchemaMapping` **unconfigured by default** (`backend_schema_not_configured` / `farm_db_not_configured`) until environment mappings are provided.
 >
-> `PostgresFarmDataProvider` ([postgres.py](file:///P:/gaia/gaia/providers/farm_data/postgres.py)) supports all four confirmed Backend views independently: `public.agent_raw_telemetry_v`, `public.agent_sensor_windows_v` (precomputed 15m buckets merged with unclosed raw tail rows without requiring PostgreSQL 14 `date_bin()`), `public.agent_sensor_coverage_v`, and `public.agent_knowledge_chunks_v` (pgvector + `'english'`/`'simple'` FTS + `pg_trgm` RRF hybrid search).
+> `PostgresFarmDataProvider` ([postgres.py](../gaia/providers/farm_data/postgres.py)) supports all four confirmed Backend views independently: `public.agent_raw_telemetry_v`, `public.agent_sensor_windows_v` (precomputed 15m buckets merged with unclosed raw tail rows without requiring PostgreSQL 14 `date_bin()`), `public.agent_sensor_coverage_v`, and `public.agent_knowledge_chunks_v` (pgvector + `'english'`/`'simple'` FTS + `pg_trgm` RRF hybrid search).
 
-### Canonical Rover Sensor Allowlist ([telemetry_query.py](file:///P:/gaia/gaia/tools/farm/telemetry_query.py))
+### Canonical Rover Sensor Allowlist ([telemetry_query.py](../gaia/tools/farm/telemetry_query.py))
 
 Matched strictly to GAIA Backend `app/domain/sensors/registry.py`:
 - Canonical sensors (`ALLOWLISTED_SENSORS`): `temperature`, `humidity`, `soil_moisture`, `soil_moisture_adc`, `mq2`, `mq5`, `mq6`, `distance_cm`, `battery_v`.
@@ -190,7 +190,7 @@ Independently checked via `is_lexical_configured()` (view + `id` + `farm_id` + `
 
 ---
 
-## C. Embedding Integration Contract ([embedder.py](file:///P:/gaia/gaia/providers/embedder.py))
+## C. Embedding Integration Contract ([embedder.py](../gaia/providers/embedder.py))
 
 Semantic search requires strict parity between **Backend ingestion embeddings** and **Engine query embeddings**. The Engine will **not** invent a default model or fall back to hashing embeddings.
 
@@ -213,10 +213,10 @@ All four farm tools enforce tenant authorization (`check_farm_scope` verifying `
 
 | Tool | Mechanism | Questions Handled | Availability Independence |
 | --- | --- | --- | --- |
-| **`FarmTelemetryQueryTool`** ([telemetry_query.py](file:///P:/gaia/gaia/tools/farm/telemetry_query.py)) | Parameterized SQL (`SELECT` only, bounded $\le 90$ days, allowlisted sensors) | Exact numeric readings, sensor min/max/avg/stddev/first/last, recent heat/moisture/gas/ultrasonic spikes | Runs **independently** even if semantic search or embeddings are unconfigured (`backend_schema_not_configured` / `embedding_model_not_configured`). |
-| **`FarmCoverageTool`** ([coverage.py](file:///P:/gaia/gaia/tools/farm/coverage.py)) | Parameterized SQL on device/sensor coverage view | Is the rover online? Which sensors are disabled, offline, or missing data in the last $N$ hours? | Runs **independently** alongside SQL telemetry. |
-| **`FarmSemanticSearchTool`** ([semantic_search.py](file:///P:/gaia/gaia/tools/farm/semantic_search.py)) | Compatible query embedding + pgvector similarity (+ Backend FTS once mapped) | Farmer scout notes, prior agronomist advisories, qualitative symptom logs, weekly AI digests | Stays cleanly `unavailable` (`embedding_model_not_configured`) until Backend schema + compatible embedder are provided. |
-| **`FarmContextTool`** ([context.py](file:///P:/gaia/gaia/tools/farm/context.py)) | Concurrent `asyncio.gather` over Telemetry, Coverage, and Semantic tools | Combined visual diagnosis context (correlates microclimate telemetry + coverage caveats + farm notes) | Succeeds cleanly if **any** sub-tool succeeds (attaching warnings for unavailable sub-tools); returns `unavailable` only if **all 3** sub-tools are unavailable. |
+| **`FarmTelemetryQueryTool`** ([telemetry_query.py](../gaia/tools/farm/telemetry_query.py)) | Parameterized SQL (`SELECT` only, bounded $\le 90$ days, allowlisted sensors) | Exact numeric readings, sensor min/max/avg/stddev/first/last, recent heat/moisture/gas/ultrasonic spikes | Runs **independently** even if semantic search or embeddings are unconfigured (`backend_schema_not_configured` / `embedding_model_not_configured`). |
+| **`FarmCoverageTool`** ([coverage.py](../gaia/tools/farm/coverage.py)) | Parameterized SQL on device/sensor coverage view | Is the rover online? Which sensors are disabled, offline, or missing data in the last $N$ hours? | Runs **independently** alongside SQL telemetry. |
+| **`FarmSemanticSearchTool`** ([semantic_search.py](../gaia/tools/farm/semantic_search.py)) | Compatible query embedding + pgvector similarity (+ Backend FTS once mapped) | Farmer scout notes, prior agronomist advisories, qualitative symptom logs, weekly AI digests | Stays cleanly `unavailable` (`embedding_model_not_configured`) until Backend schema + compatible embedder are provided. |
+| **`FarmContextTool`** ([context.py](../gaia/tools/farm/context.py)) | Concurrent `asyncio.gather` over Telemetry, Coverage, and Semantic tools | Combined visual diagnosis context (correlates microclimate telemetry + coverage caveats + farm notes) | Succeeds cleanly if **any** sub-tool succeeds (attaching warnings for unavailable sub-tools); returns `unavailable` only if **all 3** sub-tools are unavailable. |
 
 ---
 
@@ -224,7 +224,7 @@ All four farm tools enforce tenant authorization (`check_farm_scope` verifying `
 
 1. **Read-Only PostgreSQL Credentials**:
    - Engine connects using a dedicated low-privilege PostgreSQL user with **`SELECT` only** on DBA-approved views/tables (no `INSERT`, `UPDATE`, `DELETE`, `CREATE`, `ALTER`, `TRUNCATE`, or `EXECUTE` grants).
-   - Every transaction executes `SET TRANSACTION READ ONLY` and `SET LOCAL statement_timeout`, guarded further by `_assert_select_only()` and `_SAFE_IDENT_RE` identifier validation in [postgres.py](file:///P:/gaia/gaia/providers/farm_data/postgres.py).
+   - Every transaction executes `SET TRANSACTION READ ONLY` and `SET LOCAL statement_timeout`, guarded further by `_assert_select_only()` and `_SAFE_IDENT_RE` identifier validation in [postgres.py](../gaia/providers/farm_data/postgres.py).
    - Database exception strings scrub embedded `postgresql://user:pass@...` URLs before returning `ToolResult` messages or traces.
 2. **Farm & Plot Scoping + RLS**:
    - Client requests never talk directly to the Engine. Only Backend-verified `TrustedBackendContext` (`farm_authorized=True` + non-empty `farm_id`) unlocks `authorized_farm_id` / `authorized_plot_id` / `registered_farm_location`.
@@ -248,7 +248,7 @@ GAIA_ENV=production
 GAIA_SERVICE_AUTH_TOKEN=<replace-with-high-entropy-shared-service-token>
 GAIA_BACKEND_SERVICE_URL=http://<backend-internal-host>:<port>
 
-# --- Local Storage Caches (if running on custom volume such as P:\gaia) ---
+# --- Local Storage Caches ---
 HF_HOME=./.cache/huggingface
 TORCH_HOME=./.cache/torch
 
@@ -390,19 +390,19 @@ GAIA_TRANSLATION_API_KEY=
 3. **Knowledge Chunk & pgvector Embedding Generation (Backend)**:
    - Ingest multilingual knowledge chunks (`en`/`mr`/`hi`/`ta`/`kn`) using identical `GAIA_EMBEDDING_*` configuration across Backend and Engine, verifying `embedding_model`, `embedding_version`, and `embedding_dimensions` match `agent_knowledge_chunks_v`.
 4. **Agent A & Agent B SQL Retrieval Verification (`FarmTelemetryQueryTool` & `FarmCoverageTool`)**:
-   - Run `GAIA_RUN_PG_INTEGRATION=1 GAIA_FARM_DATABASE_URL="..." P:\gaia\venv\Scripts\python.exe -m pytest -m integration -k postgres`.
+   - Run `GAIA_RUN_PG_INTEGRATION=1 GAIA_FARM_DATABASE_URL="..." .\venv\Scripts\python.exe -m pytest -m integration -k postgres`.
    - Execute `FarmTelemetryQueryTool` & `FarmCoverageTool` against the `gaia_agent_reader` read-only role and verify: (a) read-only enforcement rejects writes, (b) `app.current_farm_id` RLS scoping filters cross-farm queries, and (c) returned values, units, and `offline`/`disabled`/`no_reading` counts match Backend tables identically.
 5. **Hybrid Semantic / Lexical Retrieval Verification (`FarmSemanticSearchTool`)**:
    - Wire `QueryEmbedderProtocol` + matching `GAIA_EMBEDDING_*` settings, verify compatible queries fuse pgvector + `'english'`/`'simple'` FTS + `pg_trgm` RRF results, and confirm mismatched `GAIA_EMBEDDING_VERSION` or dimension fails safely with `embedding_model_mismatch`.
 6. **Combined `FarmContextTool` Retrieval Verification**:
    - Verify parallel execution merges SQL `sensor_observations`, `coverage_and_quality`, `historical_summaries`, and `knowledge_chunks`, and verify that disabling vector config leaves SQL telemetry operational with an explicit `embedding_model_not_configured` warning.
 7. **Live Image Diagnosis + Live Farm Context Verification**:
-   - Enable `GAIA_RUN_INTEGRATION=1` (real ConvNeXt + Qwen3-VL GPU checkpoints) alongside live staging PostgreSQL (`PostgresFarmDataProvider`) and verify `VisualAgronomyAgent.run` combines real leaf diagnosis (`samples/Cotton___Bacterial_Blight.jpg`) with real staging `farm_context`.
+   - Enable `GAIA_RUN_INTEGRATION=1` (real ConvNeXt + Qwen3-VL GPU checkpoints) alongside `GAIA_HYBRID_SAMPLE_IMAGE=/path/to/leaf.jpg` and live staging PostgreSQL (`PostgresFarmDataProvider`) to verify `VisualAgronomyAgent.run` combines leaf diagnosis with staging `farm_context`.
 8. **Cross-App Gateway Round-Trip (`Agent A` & `Agent B`)**:
-   - Automated in-process cross-app wire scenarios in [test_cross_app_e2e_scenarios.py](file:///P:/gaia/tests/test_cross_app_e2e_scenarios.py) verify `POST /api/v1/assistant/chat` $\rightarrow$ `POST /internal/v1/agent-a/chat` (session/message persistence, exact SQL measurements, unavailable TextLLM) and `POST /api/v1/diagnoses` $\rightarrow$ `AgentWorkerTask` $\rightarrow$ `POST /internal/v1/agent-b/diagnose` (`Cotton___Bacterial_Blight.jpg`, `canonical_diagnosis` immutability, synthetic dev `farm_context`). Against live hosts, repeat over real PostgreSQL (`pgvector` + `pg_trgm`), configured `GAIA_TEXT_LLM_*`, and live `uvicorn` processes on ports `8000` and `8010`.
-9. **Agent A LLM Provider Routing, Fallback & Policy Verification ([agent_a_llm_architecture.md](file:///P:/gaia/docs/agent_a_llm_architecture.md))**:
-   - Mocked unit & router suite: `P:\gaia\venv\Scripts\python.exe -m pytest tests/test_llm_router_and_providers.py -v` verifies `TextLLMProvider` normalization, Ollama/OpenAI-compatible/Gemini request translation, `<think>` redaction, single-pass tool-calling loop, mid-loop failover without duplicate tool execution, and `GAIA_TEXT_LLM_GEMINI_ALLOW_FARM_CONTEXT=false` blocking.
-   - Live Qwen 3 4B + Ollama + seeded PostgreSQL integration check: `GAIA_RUN_LLM_INTEGRATION=1 GAIA_FARM_DATABASE_URL="..." P:\gaia\venv\Scripts\python.exe -m pytest tests/test_integration_llm_qwen_gemini.py -v -rs`.
+   - Automated in-process cross-app wire scenarios in [test_cross_app_e2e_scenarios.py](../tests/test_cross_app_e2e_scenarios.py) verify `POST /api/v1/assistant/chat` $\rightarrow$ `POST /internal/v1/agent-a/chat` (session/message persistence, exact SQL measurements, unavailable TextLLM) and `POST /api/v1/diagnoses` $\rightarrow$ `AgentWorkerTask` $\rightarrow$ `POST /internal/v1/agent-b/diagnose` (synthetic in-memory JPEG fixture, `canonical_diagnosis` immutability, synthetic dev `farm_context`). Against live hosts, repeat over real PostgreSQL (`pgvector` + `pg_trgm`), configured `GAIA_TEXT_LLM_*`, and live `uvicorn` processes on ports `8000` and `8010`.
+9. **Agent A LLM Provider Routing, Fallback & Policy Verification ([agent_a_llm_architecture.md](agent_a_llm_architecture.md))**:
+   - Mocked unit & router suite: `.\venv\Scripts\python.exe -m pytest tests/test_llm_router_and_providers.py -v` verifies `TextLLMProvider` normalization, Ollama/OpenAI-compatible/Gemini request translation, `<think>` redaction, single-pass tool-calling loop, mid-loop failover without duplicate tool execution, and `GAIA_TEXT_LLM_GEMINI_ALLOW_FARM_CONTEXT=false` blocking.
+   - Live Qwen 3 4B + llama.cpp/Ollama + seeded PostgreSQL integration check: `GAIA_RUN_LLM_INTEGRATION=1 GAIA_FARM_DATABASE_URL="..." .\venv\Scripts\python.exe -m pytest tests/test_integration_llm_qwen_gemini.py -v -rs`.
 
 ---
 

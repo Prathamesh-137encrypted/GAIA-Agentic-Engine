@@ -3,7 +3,7 @@ r"""Opt-in live integration tests for local Qwen 3 4B, Ollama runtime, Gemini sm
 Skipped by default so unit and mocked suites run cleanly without local model servers or paid APIs.
 Run explicitly with:
   $env:GAIA_RUN_LLM_INTEGRATION = "1"
-  P:\gaia\venv\Scripts\python.exe -m pytest tests/test_integration_llm_qwen_gemini.py -v -s
+  .\venv\Scripts\python.exe -m pytest tests/test_integration_llm_qwen_gemini.py -v -s
 """
 
 from __future__ import annotations
@@ -11,6 +11,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import shutil
 import subprocess
 import time
 from datetime import UTC, datetime, timedelta
@@ -38,15 +39,42 @@ from tests.test_integration_postgres import _backend_preset_schema
 
 RUN_LLM_INT = os.getenv("GAIA_RUN_LLM_INTEGRATION", "").strip().lower() in {"1", "true", "yes"}
 
-_LOCAL_QWEN3_4B_GGUF = Path(
-    r"C:\Users\Pr\.cache\huggingface\hub\models--unsloth--Qwen3-VL-4B-Instruct-GGUF"
-    r"\snapshots\00c00da0690c4b14b5539b02c4ea5d7c9102b35e\Qwen3-VL-4B-Instruct-Q4_K_M.gguf"
-)
-_LLAMA_SERVER_EXE = Path(
-    r"C:\Users\Pr\AppData\Local\Microsoft\WinGet\Packages"
-    r"\ggml.llamacpp_Microsoft.Winget.Source_8wekyb3d8bbwe\llama-server.exe"
-)
-_OLLAMA_EXE = Path(r"C:\Users\Pr\AppData\Local\Programs\Ollama\ollama.exe")
+def _discover_gguf_path() -> Path:
+    if env_val := os.getenv("GAIA_QWEN_GGUF_PATH"):
+        return Path(env_val)
+    roots: list[Path] = []
+    if hf_home := os.getenv("HF_HOME"):
+        roots.append(Path(hf_home) / "hub")
+    roots.append(Path.home() / ".cache" / "huggingface" / "hub")
+    for hub_dir in roots:
+        if hub_dir.exists():
+            matches = sorted(hub_dir.glob("**/*Qwen3*4B*Q4_K_M*.gguf"))
+            if matches:
+                return matches[0]
+    return roots[-1] / "Qwen3-VL-4B-Instruct-Q4_K_M.gguf"
+
+
+def _discover_llama_server() -> Path:
+    if env_val := os.getenv("GAIA_LLAMA_SERVER_EXE"):
+        return Path(env_val)
+    if which := shutil.which("llama-server"):
+        return Path(which)
+    winget_root = Path.home() / "AppData" / "Local" / "Microsoft" / "WinGet" / "Packages"
+    matches = sorted(winget_root.glob("ggml.llamacpp*/**/llama-server.exe")) if winget_root.exists() else []
+    return matches[0] if matches else Path("llama-server")
+
+
+def _discover_ollama_exe() -> Path:
+    if env_val := os.getenv("GAIA_OLLAMA_EXE"):
+        return Path(env_val)
+    if which := shutil.which("ollama"):
+        return Path(which)
+    return Path.home() / "AppData" / "Local" / "Programs" / "Ollama" / "ollama.exe"
+
+
+_LOCAL_QWEN3_4B_GGUF = _discover_gguf_path()
+_LLAMA_SERVER_EXE = _discover_llama_server()
+_OLLAMA_EXE = _discover_ollama_exe()
 
 
 def _wait_http(url: str, timeout_s: float = 35.0, proc: subprocess.Popen[bytes] | None = None) -> bool:
@@ -287,8 +315,8 @@ def test_live_agent_a_with_qwen3_4b_and_seeded_postgres_plus_policy(live_qwen3_4
                 session_id="live_sess_1",
                 mode="query_my_farm",
                 language="en",
-                lookback_hours=36,
-                message="What was my average soil moisture yesterday?",
+                lookback_hours=72,
+                message="What was my average soil moisture over the last 72 hours?",
                 trusted_context=TrustedBackendContext(
                     user_id="dev_farmer_1",
                     farm_id="farm_demo_1",
@@ -316,7 +344,7 @@ def test_live_agent_a_with_qwen3_4b_and_seeded_postgres_plus_policy(live_qwen3_4
                 "FROM public.agent_raw_telemetry_v "
                 "WHERE farm_id='farm_demo_1' AND plot_id='plot_north_1' AND sensor_name='soil_moisture' "
                 "  AND recorded_at >= :st AND recorded_at <= :et AND quality_status='ok' AND value IS NOT NULL",
-                {"st": now_dt - timedelta(hours=36), "et": now_dt},
+                {"st": now_dt - timedelta(hours=72), "et": now_dt},
                 farm_id="farm_demo_1",
                 plot_id="plot_north_1",
             )[0]

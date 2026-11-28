@@ -40,8 +40,10 @@ logs/
 *.sqlite
 *.sqlite3
 
-# Datasets & downloaded archives
+# Datasets, sample media & downloaded archives
 data/
+datasets/
+samples/
 *.zip
 *.tar
 *.tar.gz
@@ -49,10 +51,14 @@ data/
 *.7z
 *.rar
 
+# PostgreSQL / local DB files
+pgdata/
+
 # Trained checkpoints, LoRA adapters & generated model artifacts
 # Track only lightweight evaluation reports in outputs/
 outputs/*
 !outputs/eval_*.json
+*.gguf
 *.pt
 *.pth
 *.safetensors
@@ -61,6 +67,7 @@ outputs/*
 *.onnx
 adapter_model.*
 
-# Local IDE metadata
+# Local IDE metadata & OS artifacts
 .vscode/
 .idea/
+.DS_Store

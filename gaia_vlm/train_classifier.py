@@ -12,8 +12,9 @@ import time
 from collections import Counter, defaultdict
 from pathlib import Path
 
-os.environ.setdefault("TORCH_HOME", r"P:\gaia\.cache\torch")
-os.environ.setdefault("HF_HOME", r"P:\gaia\.cache\huggingface")
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+os.environ.setdefault("TORCH_HOME", str(_REPO_ROOT / ".cache" / "torch"))
+os.environ.setdefault("HF_HOME", str(_REPO_ROOT / ".cache" / "huggingface"))
 
 import torch
 import torch.nn as nn
@@ -27,8 +28,8 @@ from torchvision.transforms import functional as TF, v2
 from gaia_vlm.classifier import build_convnext_model, build_eval_transform
 from gaia_vlm.maharashtra_schema import MAHARASHTRA_CLASSES
 
-HYBRID_DATASET_DIR = Path(r"P:\gaia\data\maharashtra_hybrid_dataset")
-OUT_DIR = Path(r"P:\gaia\outputs\convnext-tiny-maharashtra")
+HYBRID_DATASET_DIR = _REPO_ROOT / "data" / "maharashtra_hybrid_dataset"
+OUT_DIR = _REPO_ROOT / "outputs" / "convnext-tiny-maharashtra"
 
 
 class HFVisionDataset(TorchDataset):

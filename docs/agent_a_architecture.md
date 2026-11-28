@@ -41,18 +41,18 @@ gaia/
 
 ## 3. Shared Tool Ecosystem & Allowlist (`AGENT_A_ALLOWLIST`)
 
-Agent A shares the same `ToolRegistry` and `BaseTool` / `FarmDataProvider` implementations as Agent B under an explicit allowlist defined in [registry.py](file:///P:/gaia/gaia/tools/registry.py):
+Agent A shares the same `ToolRegistry` and `BaseTool` / `FarmDataProvider` implementations as Agent B under an explicit allowlist defined in [registry.py](../gaia/tools/registry.py):
 
 - **Allowed for `agent_a` (9 tools):**
-  1. `farm_telemetry_query` ([telemetry_query.py](file:///P:/gaia/gaia/tools/farm/telemetry_query.py)) — SQL numeric aggregates/readings
-  2. `farm_semantic_search` ([semantic_search.py](file:///P:/gaia/gaia/tools/farm/semantic_search.py)) — pgvector retrieval with strict `EmbeddingConfig` parity
-  3. `farm_coverage` ([coverage.py](file:///P:/gaia/gaia/tools/farm/coverage.py)) — device/sensor connectivity & missing intervals
-  4. `farm_context` ([context.py](file:///P:/gaia/gaia/tools/farm/context.py)) — parallel SQL + coverage + semantic coordination
-  5. `web_search` ([web_search.py](file:///P:/gaia/gaia/tools/research/web_search.py)) — bounded Indian agricultural literature search
-  6. `remedy_research` ([remedy_research.py](file:///P:/gaia/gaia/tools/research/remedy_research.py)) — cultural, biological & preventive IPM options
-  7. `treatment_verification` ([treatment_verification.py](file:///P:/gaia/gaia/tools/research/treatment_verification.py)) — blocks unverified pesticide dosages/mixing claims
-  8. `weather` ([weather.py](file:///P:/gaia/gaia/tools/environment/weather.py)) — strictly uses `registered_farm_location`
-  9. `translation` ([translation.py](file:///P:/gaia/gaia/tools/language/translation.py)) — post-synthesis localization (`mr`, `hi`, `en`, `ta`, `kn`)
+  1. `farm_telemetry_query` ([telemetry_query.py](../gaia/tools/farm/telemetry_query.py)) — SQL numeric aggregates/readings
+  2. `farm_semantic_search` ([semantic_search.py](../gaia/tools/farm/semantic_search.py)) — pgvector retrieval with strict `EmbeddingConfig` parity
+  3. `farm_coverage` ([coverage.py](../gaia/tools/farm/coverage.py)) — device/sensor connectivity & missing intervals
+  4. `farm_context` ([context.py](../gaia/tools/farm/context.py)) — parallel SQL + coverage + semantic coordination
+  5. `web_search` ([web_search.py](../gaia/tools/research/web_search.py)) — bounded Indian agricultural literature search
+  6. `remedy_research` ([remedy_research.py](../gaia/tools/research/remedy_research.py)) — cultural, biological & preventive IPM options
+  7. `treatment_verification` ([treatment_verification.py](../gaia/tools/research/treatment_verification.py)) — blocks unverified pesticide dosages/mixing claims
+  8. `weather` ([weather.py](../gaia/tools/environment/weather.py)) — strictly uses `registered_farm_location`
+  9. `translation` ([translation.py](../gaia/tools/language/translation.py)) — post-synthesis localization (`mr`, `hi`, `en`, `ta`, `kn`)
 - **Explicitly Excluded:** `vision_diagnosis`, `gemini_second_opinion`, `nearby_agri_shops` (blocked by `ToolRegistry` with `tool_not_allowlisted`).
 
 ---
@@ -75,7 +75,7 @@ Safety & grounding invariants enforced across all modes:
 
 ## 5. Text Model Abstraction (`TextLLMProvider`)
 
-Defined in [text_llm.py](file:///P:/gaia/gaia/providers/text_llm.py):
+Defined in [text_llm.py](../gaia/providers/text_llm.py):
 - `TextLLMProvider` exposes `is_configured() -> (bool, reason_code)` and `async generate_text(system_prompt, messages, response_format, max_tokens, temperature)`.
 - Includes `OpenAICompatibleTextLLMProvider` driven cleanly by `GAIA_TEXT_LLM_*` environment variables.
 - Completely decoupled from `gaia_vlm` ConvNeXt / Qwen3-VL checkpoints.
@@ -148,9 +148,9 @@ Requires Backend service authentication (`Authorization: Bearer <GAIA_SERVICE_AU
 
 ---
 
-## 7. Known Limitations & Pending Integration Dependencies
+## 7. Known Limitations & Configuration Requirements
 
-1. **Text LLM Credentials:** `GAIA_TEXT_LLM_PROVIDER` defaults to `"none"`; configure `GAIA_TEXT_LLM_PROVIDER`, `GAIA_TEXT_LLM_MODEL`, `GAIA_TEXT_LLM_BASE_URL`, and `GAIA_TEXT_LLM_API_KEY` (or inject a custom `TextLLMProvider`) to enable Agent A (`agent_a_operational=true` on `/capabilities`).
-2. **PostgreSQL Views & Rover Sensor Registry:** `PostgresFarmDataProvider` remains unconfigured (`farm_db_not_configured` / `backend_schema_not_configured`) until real Backend DDL/views and MQ-5/MQ-6/DHT11/ultrasonic allowlist mappings are connected.
-3. **Compatible Query Embedder:** Semantic retrieval stays `unavailable` (`embedding_model_not_configured`) until `QueryEmbedderProtocol` + matching `GAIA_EMBEDDING_*` specs are supplied.
-4. **External Web Search / Weather / Translation Providers:** Return honest `unavailable` until API adapters/keys are wired cleanly into `Container`.
+1. **Text LLM Credentials:** `GAIA_TEXT_LLM_ROUTING_MODE` / `GAIA_TEXT_LLM_PRIMARY_PROVIDER` require a running local Qwen provider (`llama.cpp` or `Ollama`) or configured backup provider (`GEMINI_API_KEY` — live Gemini failover not tested without a key) to enable Agent A (`agent_a_operational=true` on `/capabilities`).
+2. **PostgreSQL Views & Rover Sensor Registry:** `PostgresFarmDataProvider` remains `farm_db_not_configured` / `backend_schema_not_configured` until connected to the Backend's `agent_*_v` views via `gaia_agent_reader`.
+3. **Compatible Query Embedder:** Vector semantic retrieval stays unavailable (`embedding_model_not_configured`) until `QueryEmbedderProtocol` + matching `GAIA_EMBEDDING_*` specs are supplied; `FarmContextTool` automatically falls back to PostgreSQL lexical FTS + `pg_trgm`.
+4. **External Web Search / Weather / Translation Providers:** Return honest `unavailable` until optional API credentials are supplied in `.env`.

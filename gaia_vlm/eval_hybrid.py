@@ -10,8 +10,9 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
-os.environ.setdefault("HF_HOME", r"P:\gaia\.cache\huggingface")
-os.environ.setdefault("TORCH_HOME", r"P:\gaia\.cache\torch")
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+os.environ.setdefault("HF_HOME", str(_REPO_ROOT / ".cache" / "huggingface"))
+os.environ.setdefault("TORCH_HOME", str(_REPO_ROOT / ".cache" / "torch"))
 os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
 
 from PIL import ImageFilter
@@ -179,7 +180,7 @@ def main() -> None:
     parser.add_argument("--batch-size", type=int, default=4, help="VLM evaluation batch size")
     parser.add_argument("--conf-threshold", type=float, default=0.70)
     parser.add_argument("--margin-threshold", type=float, default=0.20)
-    parser.add_argument("--output-file", type=Path, default=Path(r"P:\gaia\outputs\eval_hybrid.json"))
+    parser.add_argument("--output-file", type=Path, default=_REPO_ROOT / "outputs" / "eval_hybrid.json")
     args = parser.parse_args()
 
     _, _, test_full, label_names = load_maharashtra_splits(HYBRID_DATASET_DIR)

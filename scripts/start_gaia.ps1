@@ -10,11 +10,43 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $EngineRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
-$BackendRoot = 'P:\gaia_backend'
+$ParentDir = Split-Path $EngineRoot -Parent
+$BackendRoot = if ($env:GAIA_BACKEND_ROOT) {
+    $env:GAIA_BACKEND_ROOT
+} elseif (Test-Path (Join-Path $ParentDir 'GAIA-Backend')) {
+    Join-Path $ParentDir 'GAIA-Backend'
+} else {
+    Join-Path $ParentDir 'gaia_backend'
+}
 $EnvFile = Join-Path $EngineRoot '.env'
 $LogDir = Join-Path $EngineRoot 'tmp'
-$LlamaExe = 'C:\Users\Pr\AppData\Local\Microsoft\WinGet\Packages\ggml.llamacpp_Microsoft.Winget.Source_8wekyb3d8bbwe\llama-server.exe'
-$GgufPath = 'C:\Users\Pr\.cache\huggingface\hub\models--unsloth--Qwen3-VL-4B-Instruct-GGUF\snapshots\00c00da0690c4b14b5539b02c4ea5d7c9102b35e\Qwen3-VL-4B-Instruct-Q4_K_M.gguf'
+
+$LlamaExe = if ($env:GAIA_LLAMA_SERVER_EXE) {
+    $env:GAIA_LLAMA_SERVER_EXE
+} elseif ($cmd = Get-Command 'llama-server.exe' -ErrorAction SilentlyContinue) {
+    $cmd.Source
+} elseif ($cmd = Get-Command 'llama-server' -ErrorAction SilentlyContinue) {
+    $cmd.Source
+} else {
+    $wingetMatch = Get-ChildItem (Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Packages\ggml.llamacpp*') -Recurse -Filter 'llama-server.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($wingetMatch) { $wingetMatch.FullName } else { '' }
+}
+
+$GgufPath = if ($env:GAIA_QWEN_GGUF_PATH) {
+    $env:GAIA_QWEN_GGUF_PATH
+} else {
+    $searchRoots = @()
+    if ($env:HF_HOME) { $searchRoots += (Join-Path $env:HF_HOME 'hub') }
+    $searchRoots += (Join-Path $env:USERPROFILE '.cache\huggingface\hub')
+    $ggufMatch = foreach ($root in ($searchRoots | Select-Object -Unique)) {
+        if (Test-Path $root) {
+            Get-ChildItem $root -Recurse -Filter '*Qwen3*4B*Q4_K_M*.gguf' -ErrorAction SilentlyContinue | Select-Object -First 1
+        }
+    }
+    $firstGguf = $ggufMatch | Select-Object -First 1
+    if ($firstGguf) { $firstGguf.FullName } else { '' }
+}
+
 $EngineUvicorn = Join-Path $EngineRoot 'venv\Scripts\uvicorn.exe'
 $BackendUvicorn = Join-Path $BackendRoot '.venv\Scripts\uvicorn.exe'
 
@@ -83,8 +115,12 @@ if (-not $pgReady) {
 }
 
 # 2. Start local Qwen llama.cpp server FIRST on 127.0.0.1:11435
-if (-not (Test-Path $LlamaExe)) { throw "Missing llama-server.exe at $LlamaExe" }
-if (-not (Test-Path $GgufPath)) { throw "Missing GGUF model at $GgufPath" }
+if (-not $LlamaExe -or -not (Test-Path $LlamaExe)) {
+    throw 'Missing llama-server binary. Set GAIA_LLAMA_SERVER_EXE in environment or install ggml.llamacpp on PATH.'
+}
+if (-not $GgufPath -or -not (Test-Path $GgufPath)) {
+    throw 'Missing Qwen3 4B GGUF weights. Download a compatible GGUF model and set GAIA_QWEN_GGUF_PATH.'
+}
 
 $llamaOwner = Get-ListeningOwner -Port 11435
 if (-not $llamaOwner) {
@@ -99,7 +135,7 @@ if (-not $llamaOwner) {
 }
 Wait-HttpOk -Url 'http://127.0.0.1:11435/health' -Label 'Qwen llama-server' -WaitSec $TimeoutSeconds
 
-# 3. Start GAIA Agentic Engine on 127.0.0.1:8010 with P:\gaia\.env loaded privately into Engine process
+# 3. Start GAIA Agentic Engine on 127.0.0.1:8010 with local .env loaded privately into Engine process
 if (-not (Test-Path $EnvFile)) { throw "Missing Engine .env file at $EnvFile" }
 $engineOwner = Get-ListeningOwner -Port 8010
 if (-not $engineOwner) {
@@ -140,7 +176,7 @@ if (-not $engineOwner) {
 }
 Wait-HttpOk -Url 'http://127.0.0.1:8010/readiness' -Label 'GAIA Agentic Engine' -WaitSec $TimeoutSeconds
 
-# 4. Start GAIA Backend on 127.0.0.1:8000 (loads P:\gaia_backend\.env via app.config.Settings.from_env)
+# 4. Start GAIA Backend on 127.0.0.1:8000 (loads Backend .env via app.config.Settings.from_env)
 if (-not (Test-Path $BackendUvicorn)) { throw "Missing Backend uvicorn at $BackendUvicorn" }
 $backendOwner = Get-ListeningOwner -Port 8000
 if (-not $backendOwner) {

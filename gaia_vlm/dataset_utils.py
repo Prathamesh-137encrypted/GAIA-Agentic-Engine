@@ -8,7 +8,8 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
-os.environ.setdefault("HF_HOME", r"P:\gaia\.cache\huggingface")
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+os.environ.setdefault("HF_HOME", str(_REPO_ROOT / ".cache" / "huggingface"))
 os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
 
 from datasets import Dataset, load_dataset, load_from_disk
@@ -23,8 +24,8 @@ from gaia_vlm.plantvillage_schema import PLANTVILLAGE_CLASSES, SYSTEM_PROMPT as 
 from gaia_vlm.maharashtra_schema import SYSTEM_PROMPT as MH_SYSTEM_PROMPT
 
 PLANTVILLAGE_DATASET_ID = "BrandonFors/Plant-Diseases-PlantVillage-Dataset"
-MAHARASHTRA_DATASET_DIR = Path(r"P:\gaia\data\maharashtra_dataset")
-HYBRID_DATASET_DIR = Path(r"P:\gaia\data\maharashtra_hybrid_dataset")
+MAHARASHTRA_DATASET_DIR = _REPO_ROOT / "data" / "maharashtra_dataset"
+HYBRID_DATASET_DIR = _REPO_ROOT / "data" / "maharashtra_hybrid_dataset"
 
 
 def get_entry_any(label_name: str):

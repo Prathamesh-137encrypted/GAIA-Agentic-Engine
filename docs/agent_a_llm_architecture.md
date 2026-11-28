@@ -2,7 +2,7 @@
 
 ## 1. Architecture Overview
 
-GAIA Agent A (`FarmAssistantAgent` in [assistant.py](file:///P:/gaia/gaia/agents/agent_a/assistant.py)) owns agricultural planning, tool allowlist enforcement, SQL/coverage/knowledge retrieval, and response synthesis without being coupled to any specific LLM vendor or model family.
+GAIA Agent A (`FarmAssistantAgent` in [assistant.py](../gaia/agents/agent_a/assistant.py)) owns agricultural planning, tool allowlist enforcement, SQL/coverage/knowledge retrieval, and response synthesis without being coupled to any specific LLM vendor or model family.
 
 ```text
 Agent A (FarmAssistantAgent / AgentAPlanner)
@@ -40,18 +40,18 @@ Every adapter implements `TextLLMProvider`:
 
 ## 3. Adapters
 
-### A. Local Ollama Adapter ([ollama_llm.py](file:///P:/gaia/gaia/providers/ollama_llm.py))
+### A. Local Ollama Adapter ([ollama_llm.py](../gaia/providers/ollama_llm.py))
 
 - `OllamaTextLLMProvider` targets local `POST http://127.0.0.1:11434/api/chat` (`stream=False`, `think=False`, `keep_alive=GAIA_TEXT_LLM_OLLAMA_KEEP_ALIVE`).
 - **Local-only guard**: `is_local_url()` rejects non-loopback hosts with `remote_ollama_disallowed` (`trust_env=False` bypasses external proxies for localhost).
 - Supports multi-turn tool calling, `tool` responses, JSON `format`, token usage (`prompt_eval_count` / `eval_count`), and live model verification via `/api/tags` (`probe_health()`).
 
-### B. Local `llama.cpp` / OpenAI-Compatible Adapter ([text_llm.py](file:///P:/gaia/gaia/providers/text_llm.py))
+### B. Local `llama.cpp` / OpenAI-Compatible Adapter ([text_llm.py](../gaia/providers/text_llm.py))
 
 - `OpenAICompatibleTextLLMProvider` supports both local `ggml.llamacpp` (`llama-server.exe` serving GGUF weights such as `Qwen3-VL-4B-Instruct-Q4_K_M.gguf` on `http://127.0.0.1:11435/v1` without requiring an external API key) and standard OpenAI-compatible servers.
 - Verifies loaded models via `GET /v1/models` and supports full `tools` + `tool_calls` + `tool` message serialization.
 
-### C. Google Gemini Backup Adapter ([gemini_llm.py](file:///P:/gaia/gaia/providers/gemini_llm.py))
+### C. Google Gemini Backup Adapter ([gemini_llm.py](../gaia/providers/gemini_llm.py))
 
 - `GeminiTextLLMProvider` uses the official `google-genai` SDK (`from google import genai` / `client.aio.models.generate_content`).
 - Translates normalized `ToolDefinition`, `TextMessage` tool calls/responses, `system_instruction`, and `response_mime_type="application/json"`.
@@ -59,7 +59,7 @@ Every adapter implements `TextLLMProvider`:
 
 ---
 
-## 4. Failover Routing & Cloud Data-Transfer Policy ([llm_router.py](file:///P:/gaia/gaia/providers/llm_router.py))
+## 4. Failover Routing & Cloud Data-Transfer Policy ([llm_router.py](../gaia/providers/llm_router.py))
 
 `FallbackTextLLMProvider` routes each LLM call cleanly:
 
@@ -107,7 +107,7 @@ GAIA_TEXT_LLM_GEMINI_ALLOW_FARM_CONTEXT=false
 
 To add a future provider (e.g., Anthropic, vLLM, or HuggingFace TGI):
 1. Implement `TextLLMProvider` (`is_configured()`, `probe_health()`, `generate_chat()`, `generate_text()`).
-2. Register it in `_build_single_text_provider()` inside [container.py](file:///P:/gaia/gaia/container.py).
+2. Register it in `_build_single_text_provider()` inside [container.py](../gaia/container.py).
 3. Configure `GAIA_TEXT_LLM_PRIMARY_PROVIDER` or `GAIA_TEXT_LLM_FALLBACK_PROVIDER` in `.env`.
 
 ---
@@ -124,7 +124,6 @@ To add a future provider (e.g., Anthropic, vLLM, or HuggingFace TGI):
 
 ```powershell
 # Default unit, mocked provider/router, and cross-app suite (fast, zero network/GPU)
-cd P:\gaia
 .\venv\Scripts\python.exe -m pytest -v -rs
 
 # Opt-in live local Qwen3-4B + llama.cpp/Ollama + PostgreSQL Agent A integration tests

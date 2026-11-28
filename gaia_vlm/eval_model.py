@@ -11,7 +11,8 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
-os.environ.setdefault("HF_HOME", r"P:\gaia\.cache\huggingface")
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+os.environ.setdefault("HF_HOME", str(_REPO_ROOT / ".cache" / "huggingface"))
 os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
 
 from gaia_vlm.dataset_utils import (
@@ -199,7 +200,7 @@ def main() -> None:
     parser.add_argument(
         "--output-file",
         type=Path,
-        default=Path(r"P:\gaia\outputs\eval_maharashtra.json"),
+        default=_REPO_ROOT / "outputs" / "eval_maharashtra.json",
     )
     args = parser.parse_args()
 

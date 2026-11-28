@@ -286,7 +286,7 @@ def test_internal_agent_b_diagnose_validation_stateless_memory_and_tenant_scope(
     assert body["overview"]["summary"].startswith("[HI] ")
     assert body["overview"]["features"]["farm_context"] is True
     assert body["farm_context"]["sensor_observations"]["series"][0]["mean_value"] == 24.5
-    assert not (Path("P:/gaia/storage").exists())
+    assert not (Path(__file__).resolve().parents[1] / "storage").exists()
 
     # Unauthorized farm_authorized=False blocks farm_context even when farm_id is present
     unauth_farm_meta = {

@@ -1,174 +1,189 @@
 # GAIA Agentic Engine (`Agent A` & `Agent B`)
 
-Stateless **GAIA Agentic Engine** serving two strictly separated agents sharing one `ToolRegistry` and read-only `FarmDataProvider`:
+Stateless **GAIA Agentic Engine** serving two strictly separated agricultural AI agents over one shared `ToolRegistry` and read-only PostgreSQL `FarmDataProvider`:
 
-- **Agent B — Visual Agronomy (`POST /internal/v1/agent-b/diagnose`):**
-  - **Stage 1:** Temperature-calibrated `ConvNeXt-Tiny` (`320x320`, `169` classes across **27 Maharashtra crops**, `T=1.19426`)
-  - **Stage 2:** Visual-First `Qwen3-VL-2B-Instruct-bnb-4bit` (`384x384` QLoRA adapter, `raw_observations`-first JSON, optional farmer `crop_hint`, calibrated uncertainty/retake gates)
-- **Agent A — Farm Assistant (`POST /internal/v1/agent-a/chat`):**
-  - Text-centric agricultural assistant using configurable `TextLLMProvider`, `AgentAPlanner`, shared SQL/semantic farm tools, web search, and translation (`mr`, `hi`, `en`, `ta`, `kn`) with zero dependency on Agent B's vision pipeline.
+- **Agent A — Farm Assistant (`POST /internal/v1/agent-a/chat`):** Provider-independent text assistant (`TextLLMProvider` $\rightarrow$ local Qwen 3 4B via `llama.cpp` or `Ollama`, with optional Google Gemini backup) combining SQL farm telemetry, sensor coverage classification, lexical/semantic farm knowledge, web research, weather, and translation (`en`, `mr`, `hi`, `ta`, `kn`).
+- **Agent B — Visual Agronomy (`POST /internal/v1/agent-b/diagnose`):** Two-stage hybrid leaf disease diagnosis combining temperature-calibrated `ConvNeXt-Tiny` (`320x320`, `169` Maharashtra classes across `27` crops, `T=1.19426`) with QLoRA fine-tuned `Qwen3-VL-2B-Instruct-bnb-4bit` (`384x384`, visual-first `raw_observations` JSON, uncertainty/retake gates).
 
-The Agentic Engine does **not** own user auth, farm CRUD, telemetry ingestion, embedding writes, database migrations, or permanent media/conversation storage — those live in the separate **GAIA Backend**.
+> **Ownership Boundary:** The Agentic Engine does **not** own user authentication, farm CRUD, IoT ingestion, database migrations, embeddings writes, or conversation/media persistence. Those live in the companion **GAIA Backend** repository (`GAIA-Backend`), which sits between the frontend/mobile app and this internal Engine.
 
-## Verified Vision Benchmark Results (`eval_hybrid.json`)
+---
 
-- **Stage 1 `ConvNeXt-Tiny` (`T=1.194`):** `97.08%` val Top-1 | `96.07%` held-out test Top-1 (`98.62%` Top-2) | `97.96%` accuracy on `96.46%` confident frames
-- **Hybrid Blind (auto-detect across `169` classes):** `100.0%` plant accuracy | `95.27%` Top-1 disease (`98.22%` Top-2) | **`98.68%` (`149/151`)** selective accuracy (`89.35%` confident coverage)
-- **Hybrid Crop-Hinted (`crop_hint` supplied across `169` classes):** `95.27%` Top-1 (`98.22%` Top-2) | **`98.73%` (`155/157`)** selective accuracy (`92.90%` confident coverage) | `100%` valid `raw_observations`-first JSON across quality-accepted VLM runs
-
-## Architecture Overview
+## 1. Architecture & Documentation Map
 
 ```text
-GAIA Backend ──(authenticated HTTP)──▶ GAIA Agentic Engine (gaia_vlm.serve)
-                                         ├── Service Token Auth (gaia.api.auth)
-                                         ├── Agent B: VisualAgronomyAgent (ConvNeXt + Qwen3-VL)
-                                         ├── Agent A: FarmAssistantAgent (TextLLMProvider + AgentAPlanner)
-                                         └── Shared ToolRegistry
-                                               ├── AGENT_B_ALLOWLIST (12 tools)
-                                               ├── AGENT_A_ALLOWLIST (9 tools)
-                                               └── Farm tools ──▶ FarmDataProvider (PostgreSQL SQLAlchemy Core + pgvector, read-only)
+Frontend / Mobile App
+        │  (public REST + JWT/HMAC Bearer)
+        ▼
+GAIA Backend (:8000) ──(owns DB, Alembic, ingestion, sessions, media, RBAC)
+        │  (private internal HTTP + X-GAIA-Service-Token)
+        ▼
+GAIA Agentic Engine (:8010, gaia_vlm.serve)
+  ├── Agent A (FarmAssistantAgent) ──► TextLLMProvider (llama.cpp / Ollama / Gemini)
+  ├── Agent B (VisualAgronomyAgent) ──► ConvNeXt-Tiny + Qwen3-VL-2B QLoRA
+  └── Shared ToolRegistry ──► Read-only PostgreSQL views (agent_*_v via gaia_agent_reader)
 ```
 
-Architecture & contract references: [docs/backend_integration_contract.md](docs/backend_integration_contract.md), [docs/agent_a_architecture.md](docs/agent_a_architecture.md).
+- [docs/backend_integration_contract.md](docs/backend_integration_contract.md) — Shared Backend $\leftrightarrow$ Engine API schemas, PostgreSQL view contract, and E2E protocol
+- [docs/FRONTEND_INTEGRATION.md](docs/FRONTEND_INTEGRATION.md) — Complete guide for frontend developers (always call Backend, never Engine directly)
+- [docs/agent_a_architecture.md](docs/agent_a_architecture.md) — Agent A planner, allowlist (`AGENT_A_ALLOWLIST`), and safety policies
+- [docs/agent_a_llm_architecture.md](docs/agent_a_llm_architecture.md) — Local Qwen (`llama.cpp` / Ollama) + Gemini fallback router, grounding & coverage safeguards
 
-- All runtime dependencies live in `P:\gaia\requirements.txt` (includes `SQLAlchemy`, `psycopg[binary]==3.3.9`, `pgvector==0.5.1`).
-- Development/testing dependencies (`pytest`) are separated in `P:\gaia\requirements-dev.txt`.
+---
 
-## Internal Engine API (`gaia_vlm.serve`)
+## 2. Directory Structure
 
-Start the stateless Agentic Engine server on `http://127.0.0.1:8010`:
+```text
+GAIA-Agentic-Engine/
+├── gaia/
+│   ├── agents/
+│   │   ├── agent_a/                 # Assistant orchestrator, planner, prompts, context, schemas
+│   │   ├── visual_agronomy.py       # Agent B orchestrator & allowlisted tool wiring
+│   │   └── agent_context.py         # Shared trusted-context scoping & tool context
+│   ├── api/                         # FastAPI routes (/health, /readiness, /capabilities, /internal/v1/*)
+│   ├── pipeline_b/                  # Internal Diagnosis Metadata & AgentBExecutionResponse contracts
+│   ├── providers/
+│   │   ├── farm_data/               # Read-only PostgreSQL + pgvector views provider
+│   │   ├── text_llm.py              # Normalized TextLLMProvider + OpenAICompatible/llamacpp adapter
+│   │   ├── ollama_llm.py            # Local Ollama adapter
+│   │   ├── gemini_llm.py            # Google Gemini backup adapter (google-genai)
+│   │   ├── llm_router.py            # FallbackTextLLMProvider & cloud farm-context privacy guard
+│   │   └── embedder.py              # Strict QueryEmbedderProtocol compatibility check
+│   ├── services/                    # VisionDiagnosisService (in-memory image validation + GPU lock)
+│   └── tools/                       # Shared allowlisted farm, environment, location, research, vision tools
+├── gaia_vlm/                        # Stage 1 ConvNeXt + Stage 2 Qwen3-VL modeling, schema, CLI, FastAPI app
+├── outputs/eval_*.json              # Lightweight reproducible benchmark metrics (weights excluded)
+├── scripts/                         # PowerShell stack lifecycle scripts (start/stop/status_gaia.ps1) & dataset tools
+├── docs/                            # Architecture, integration contract, and frontend integration docs
+├── tests/                           # Unit, mocked E2E, opt-in Postgres/LLM/GPU integration suites
+├── .env.example                     # Safe environment template (no secrets)
+├── requirements.txt                 # Pinned runtime dependencies
+└── requirements-dev.txt             # Test & lint dependencies (pytest, ruff)
+```
+
+---
+
+## 3. Prerequisites & Setup
+
+### System Requirements
+- **Python:** `3.11+` (verified on Python `3.13.7`)
+- **Database:** PostgreSQL `16` + `pgvector` + `pg_trgm` provisioned and migrated by **GAIA Backend** (`gaia_agent_reader` least-privilege view access)
+- **Agent A Local LLM (choose one):**
+  - `llama.cpp` (`llama-server`) serving a local GGUF such as `Qwen3-VL-4B-Instruct-Q4_K_M.gguf` (default `http://127.0.0.1:11435/v1`), **or**
+  - Ollama serving `qwen3:4b` locally (`http://127.0.0.1:11434`)
+- **Agent B Vision Hardware (optional for local visual inference):** NVIDIA CUDA GPU (tested architecture targets CUDA `11.8` + 4-bit `bitsandbytes`; see *Known Limitations* for host virtual memory requirements)
+
+### 1. Create Virtual Environment & Install Dependencies
 
 ```powershell
-P:\gaia\venv\Scripts\python.exe -m gaia_vlm.serve
+git clone <GAIA-Agentic-Engine-repo-url> GAIA-Agentic-Engine
+cd GAIA-Agentic-Engine
+
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+
+pip install -r requirements.txt
+# Optional for running tests and linting:
+pip install -r requirements-dev.txt
 ```
 
-Endpoints exposed:
+> Install PyTorch with CUDA support matching your GPU driver (tested with `torch==2.7.1+cu118`, `torchvision==0.22.1+cu118`).
 
-- `POST /internal/v1/agent-b/diagnose` — Authenticated Backend-to-Engine synchronous Agent B execution (`Authorization: Bearer <GAIA_SERVICE_AUTH_TOKEN>` or `X-GAIA-Service-Token`). Accepts multipart `image` + `metadata` (`InternalDiagnosisMetadata` JSON) strictly in memory and returns `AgentBExecutionResponse`. Fails closed (`503`) if `GAIA_SERVICE_AUTH_TOKEN` is unset.
-- `POST /internal/v1/agent-a/chat` — Authenticated Backend-to-Engine synchronous Agent A execution (`AgentAChatRequest` JSON $\rightarrow$ `AgentAChatResponse` JSON).
-- `GET /health` — Liveness probe.
-- `GET /readiness` — Distinguishes `vision`, `text_llm`, `farm_data`, `embedder`, external `providers` (`web_search`, `translation`, `weather`, etc.), and per-agent operational flags (`agents`).
-- `GET /capabilities` — Reports active `agents` (`["agent_b", "agent_a"]` when Agent A is operational, `["agent_b"]` otherwise), `agent_a_operational`, `agent_b_tools`, `agent_a_tools`, `agent_a_modes`, crop/class counts (`27` / `169`), and supported languages (`mr`, `hi`, `en`, `ta`, `kn`).
-
-### Agent A Operating Modes & Tool Allowlist
-
-- **Operating Modes:**
-  - `query_my_farm`: Prioritizes authorized SQL (`farm_telemetry_query`, `farm_coverage`), semantic retrieval (`farm_semantic_search`), or combined `farm_context`. External `web_search` is skipped unless explicit research is requested or permitted.
-  - `open_ended`: Prioritizes `web_search` (and `remedy_research` + `treatment_verification` for disease management). Invokes farm tools only when own-farm context is explicitly requested and authorized.
-- **`AGENT_A_ALLOWLIST` (9 tools):** `farm_telemetry_query`, `farm_semantic_search`, `farm_coverage`, `farm_context`, `web_search`, `remedy_research`, `treatment_verification`, `weather`, `translation` (`vision_diagnosis`, `gemini_second_opinion`, `nearby_agri_shops` are strictly excluded).
-
-#### Example `POST /internal/v1/agent-a/chat` Request & Response
-
-```json
-{
-  "request_id": "req_001",
-  "session_id": "session_001",
-  "agent": "agent_a",
-  "mode": "query_my_farm",
-  "language": "mr",
-  "message": "What was the average soil moisture yesterday?",
-  "trusted_context": {
-    "user_id": "user_001",
-    "farm_id": "farm_001",
-    "plot_id": null,
-    "farm_authorized": true
-  },
-  "conversation_history": []
-}
-```
-
-Response (`AgentAChatResponse`, abbreviating arrays):
-
-```json
-{
-  "request_id": "req_001",
-  "session_id": "session_001",
-  "agent_id": "agent_a",
-  "status": "completed",
-  "mode": "query_my_farm",
-  "language": "mr",
-  "answer": "...",
-  "retrieved_measurements_summary": "soil_moisture: avg=24.5 %, min=20.1, max=28.4, readings=24, status=ok",
-  "interpretation": "...",
-  "key_findings": ["..."],
-  "relevant_numerical_observations": [{"sensor_name": "soil_moisture", "mean_value": 24.5, "unit": "%", "reading_count": 24}],
-  "sources": [],
-  "tools_invoked": ["farm_telemetry_query", "translation"],
-  "tools_skipped": ["web_search"],
-  "unavailable_integrations": [],
-  "execution_trace": [],
-  "text_generation_status": "applied",
-  "translation_status": "applied",
-  "timings": {}
-}
-```
-
-### Optional Local Development Vision UI (`gaia_vlm.dev_ui`)
-
-For manual local browser testing of `/`, `/crops`, `/diagnose`, and `/v1/chat/completions` outside the Engine API:
+### 2. Configure Environment (`.env`)
 
 ```powershell
-P:\gaia\venv\Scripts\python.exe -m gaia_vlm.dev_ui
+Copy-Item .env.example .env
 ```
 
-## Environment Configuration
+Edit `.env` (gitignored, **never commit real credentials**):
+- `GAIA_SERVICE_AUTH_TOKEN`: high-entropy shared token matching `GAIA_AGENT_ENGINE_AUTH_TOKEN` in **GAIA Backend**
+- `GAIA_FARM_DATABASE_URL`: read-only DSN e.g. `postgresql+psycopg://gaia_agent_reader:<readonly_password>@127.0.0.1:5432/gaia_backend?sslmode=require`
+- `GAIA_TEXT_LLM_*`: choose `ollama` (`11434`) or `llamacpp` (`11435/v1`) and optional `GEMINI_API_KEY`
+- **Privacy Policy Default:** Keep `GAIA_TEXT_LLM_GEMINI_ALLOW_FARM_CONTEXT=false` unless deployment/farmer policy permits sending farm telemetry to Google Gemini during failover.
 
-### Service Boundary & Vision
+---
 
-- `GAIA_SERVICE_AUTH_TOKEN` — Shared secret required on `POST /internal/v1/agent-b/diagnose`
-- `GAIA_BACKEND_SERVICE_URL` — Optional Backend service base URL (used if `GAIA_FARM_DATA_PROVIDER=backend_api`)
-- `GAIA_ENV` — Runtime environment label (default `development`)
-- `GAIA_CLASSIFIER_PATH`, `GAIA_CLASSIFIER_DEVICE`, `GAIA_ADAPTER_DIR`, `GAIA_FALLBACK_ADAPTER_DIR`, `GAIA_BASE_MODEL_ID`, `GAIA_LOCAL_FILES_ONLY`
-- `GAIA_CONF_THRESHOLD` (`0.70`), `GAIA_MARGIN_THRESHOLD` (`0.20`), `GAIA_MAX_NEW_TOKENS` (`360`), `GAIA_GPU_CONCURRENCY` (`1`)
-- `GAIA_MAX_IMAGE_BYTES` (`10485760`), `GAIA_MAX_IMAGE_SIDE` (`4096`), `GAIA_MAX_IMAGE_PIXELS` (`16000000`)
+## 4. Supplying Excluded Model Weights (Not Uploaded to Git)
 
-### Read-Only PostgreSQL + pgvector & Query Embedding Compatibility
+Model checkpoints, LoRA adapters, GGUF weights, datasets, and sample diagnosis images are intentionally **excluded** from this repository. Supply compatible local models separately:
 
-Telemetry SQL, coverage views, and pgvector semantic search are **independently configurable** and unconfigured by default (`farm_db_not_configured` / `backend_schema_not_configured` / `embedding_model_not_configured`):
+1. **Agent A Local Qwen Model (`llama.cpp` or `Ollama`)**:
+   - **`llama.cpp`**: Download a compatible `Qwen3` 4B GGUF (e.g., `Qwen3-VL-4B-Instruct-Q4_K_M.gguf`) via Hugging Face CLI into your HF cache or `./models/`, install `llama-server`, and start it on `127.0.0.1:11435`:
+     ```powershell
+     llama-server -m ./models/Qwen3-VL-4B-Instruct-Q4_K_M.gguf --host 127.0.0.1 --port 11435 --ctx-size 8192 --parallel 1 --jinja -ngl 0
+     ```
+     (`-ngl 0` keeps GPU VRAM dedicated to Agent B.)
+   - **`Ollama`**: Install Ollama, run `ollama pull qwen3:4b`, and set `GAIA_TEXT_LLM_PRIMARY_PROVIDER=ollama`.
+2. **Agent B Vision Models (Preserved Hybrid Architecture)**:
+   - Stage 1 ConvNeXt-Tiny checkpoint (`model.pt`): supply path in `GAIA_CLASSIFIER_PATH` (default `./outputs/convnext-tiny-maharashtra/model.pt`).
+   - Stage 2 Qwen3-VL-2B base + QLoRA adapter (`adapter_model.safetensors`, `adapter_config.json`): cache `unsloth/Qwen3-VL-2B-Instruct-bnb-4bit` under `HF_HOME` and place the adapter in `GAIA_ADAPTER_DIR` (default `./outputs/qwen3-vl-2b-gaia-maharashtra-v2`).
 
-- `GAIA_FARM_DATA_PROVIDER` — `postgres` (default), `backend_api`, or `none`
-- `GAIA_FARM_DATABASE_URL` — Read-only PostgreSQL DSN (`postgresql+psycopg://...`)
-- `GAIA_FARM_DB_POOL_SIZE` (`4`), `GAIA_FARM_DB_MAX_OVERFLOW` (`2`), `GAIA_FARM_DB_STATEMENT_TIMEOUT_MS` (`5000`), `GAIA_FARM_DB_ENABLE_RLS` (`true`)
-- `GAIA_FARM_SCHEMA_JSON` or `GAIA_PG_<FIELD_NAME>` — Configurable approved table/view and column names for `PostgresSchemaMapping`
-- `GAIA_EMBEDDING_MODEL`, `GAIA_EMBEDDING_VERSION`, `GAIA_EMBEDDING_DIMENSIONS`, `GAIA_EMBEDDING_DISTANCE` (`cosine` | `l2` | `inner_product`), `GAIA_EMBEDDING_NORMALIZE_L2` (`true`), `GAIA_EMBEDDING_QUERY_PREFIX`, `GAIA_EMBEDDING_LOWERCASE`
+---
 
-### Optional External & Agent A Text LLM Providers
+## 5. Starting & Checking the Engine
 
-When omitted, providers explicitly report `unavailable` with no mock data or fabricated outputs:
-
-- `GAIA_TEXT_LLM_PROVIDER` (`none` | `openai_compatible`), `GAIA_TEXT_LLM_MODEL`, `GAIA_TEXT_LLM_BASE_URL`, `GAIA_TEXT_LLM_API_KEY`, `GAIA_TEXT_LLM_TIMEOUT_SEC` (`20.0`)
-- `GEMINI_API_KEY`, `GAIA_GEMINI_MODEL` (`gemini-2.5-flash`)
-- `GAIA_WEB_SEARCH_API_KEY` (or `TAVILY_API_KEY`)
-- `GAIA_WEATHER_API_KEY` (or `OPENWEATHER_API_KEY`)
-- `GAIA_PLACES_API_KEY` (or `GOOGLE_MAPS_API_KEY`)
-- `GAIA_TRANSLATION_API_KEY`
-
-### Known Limitations
-
-- Agent A reports `status="unavailable"` (`text_llm_not_configured`) and `agent_a_operational=false` until a compatible `TextLLMProvider` (`GAIA_TEXT_LLM_*` or injected provider) is supplied.
-- PostgreSQL SQL telemetry/coverage, compatible query embeddings (`GAIA_EMBEDDING_*`), and external web/weather/translation adapters remain `unavailable` until wired to Backend infrastructure and credentials.
-
-## CLI, Training, Evaluation & Testing
+### Direct Engine Startup
 
 ```powershell
-# Single leaf inference (CLI)
-P:\gaia\venv\Scripts\python.exe -m gaia_vlm.infer P:\gaia\samples\Cotton___Bacterial_Blight.jpg --crop Cotton
-
-# Run unit & API test suite (integration tests skipped cleanly by default)
-P:\gaia\venv\Scripts\python.exe -m pytest -v -rs
-
-# Opt-in live hybrid GPU test (requires local checkpoints)
-$env:GAIA_RUN_INTEGRATION = "1"
-P:\gaia\venv\Scripts\python.exe -m pytest -v -m integration -k hybrid
-
-# Opt-in live read-only PostgreSQL connectivity test
-$env:GAIA_RUN_PG_INTEGRATION = "1"
-$env:GAIA_FARM_DATABASE_URL = "postgresql+psycopg://readonly_user:pass@host:5432/gaia"
-P:\gaia\venv\Scripts\python.exe -m pytest -v -m integration -k postgres
-
-# Dataset, training & evaluation scripts (preserved)
-P:\gaia\venv\Scripts\python.exe scripts\expand_and_build_hybrid_data.py
-P:\gaia\venv\Scripts\python.exe -m gaia_vlm.train_classifier --epochs 12 --batch-size 16 --num-workers 0 --image-size 320 --lr 4e-4
-P:\gaia\venv\Scripts\python.exe -m gaia_vlm.train_qlora --dataset maharashtra --train-per-class 12 --val-per-class 1 --epochs 1.0 --grad-accum 8 --eval-every 100 --lr 2e-4
-P:\gaia\venv\Scripts\python.exe -m gaia_vlm.eval_hybrid --per-class 1 --batch-size 4 --output-file P:\gaia\outputs\eval_hybrid.json
+.\venv\Scripts\uvicorn.exe gaia_vlm.serve:app --env-file .env --host 127.0.0.1 --port 8010
 ```
+
+### Integrated Local Stack Lifecycle Scripts (Windows PowerShell)
+
+Set `GAIA_BACKEND_ROOT`, `GAIA_LLAMA_SERVER_EXE`, and `GAIA_QWEN_GGUF_PATH` (or place `GAIA-Backend` alongside `GAIA-Agentic-Engine`), then manage PostgreSQL + `llama-server` + Engine + Backend together:
+
+```powershell
+.\scripts\start_gaia.ps1
+.\scripts\status_gaia.ps1
+.\scripts\stop_gaia.ps1
+```
+
+### Operational Endpoints
+
+| Method & Path | Auth | Purpose |
+| --- | --- | --- |
+| `GET /health` | No | Lightweight liveness check |
+| `GET /readiness` | No | Detailed status of `vision`, `text_llm` (primary/fallback & policy flags), `farm_data` views, `embedder`, and external providers (`secrets` redacted) |
+| `GET /capabilities` | No | Active agents, tool allowlists, modes, supported crop/class counts (`27` / `169`), languages |
+| `POST /internal/v1/agent-a/chat` | Required (`X-GAIA-Service-Token` / `Bearer`) | Internal Agent A Farm Assistant endpoint |
+| `POST /internal/v1/agent-b/diagnose` | Required (`X-GAIA-Service-Token` / `Bearer`) | Internal Agent B synchronous in-memory visual diagnosis endpoint |
+
+Full request/response contracts are documented in [docs/backend_integration_contract.md](docs/backend_integration_contract.md).
+
+---
+
+## 6. Test Suites & Classification
+
+Tests are organized by execution requirements so offline unit suites run anywhere without datasets or GPUs:
+
+| Suite / Command | Category | Requirements |
+| --- | --- | --- |
+| `.\venv\Scripts\pytest.exe -v -rs` | **Unit & Mocked Integration** (`54 passed, 6 opt-in skipped`) | Offline, zero DB/LLM/GPU required |
+| `tests/test_cross_app_e2e_scenarios.py` | **Cross-App In-Process E2E** (runs in default suite if sibling `GAIA-Backend` exists) | Sibling `GAIA-Backend` folder or `GAIA_BACKEND_ROOT`; uses synthetic in-memory JPEG |
+| `GAIA_RUN_PG_INTEGRATION=1 GAIA_FARM_DATABASE_URL="..." .\venv\Scripts\pytest.exe tests/test_integration_postgres.py -v` | **Live PostgreSQL Integration** | Live Backend Postgres + `gaia_agent_reader` + seeded dev data |
+| `GAIA_RUN_LLM_INTEGRATION=1 GAIA_FARM_DATABASE_URL="..." .\venv\Scripts\pytest.exe tests/test_integration_llm_qwen_gemini.py -v -rs` | **Live Local Qwen + Gemini Smoke** | Local Qwen (`llama-server` or Ollama) + live Postgres (+ optional `GEMINI_API_KEY`) |
+| `GAIA_RUN_INTEGRATION=1 GAIA_HYBRID_SAMPLE_IMAGE=/path/to/leaf.jpg .\venv\Scripts\pytest.exe tests/test_integration_hybrid.py -v` | **Live Agent B GPU Hybrid Model** | CUDA GPU, Agent B checkpoints, and locally supplied leaf image |
+| `.\venv\Scripts\ruff.exe check --select E,F,I,W --ignore E501 ...` | **Lint** | `ruff` |
+
+---
+
+## 7. Verified Capabilities & Known Limitations
+
+- **Verified End-to-End:**
+  - Agent A live Qwen 3 4B (`llama.cpp`) + PostgreSQL (`pgvector` + `pg_trgm`) telemetry rollups, weighted vs. unweighted window aggregation, 6-category coverage distinction, multi-tool execution, and lexical scouting-note retrieval all passed.
+  - Backend $\rightarrow$ Engine Agent A chat persistence and RBAC isolation were verified live.
+  - Default Engine (`54 passed`) and Backend (`20 passed`) suites, plus Backend and Engine live PostgreSQL integration suites, passed.
+- **Known Limitations (Explicitly Preserved):**
+  - **Live Gemini API Verification Pending:** `gemini-3.8-flash` adapter and SDK error/redaction handling are verified via mocked tests; live Gemini API failover remains **not tested** until `GEMINI_API_KEY` is supplied.
+  - **Vector Semantic Search Pending Embedding Model:** `farm_data.semantic_search_ready` accurately reports `false` (`embedding_model_not_configured`) until matching `GAIA_EMBEDDING_*` settings and vector indexing are enabled in Backend + Engine. `FarmContextTool` automatically falls back to PostgreSQL lexical FTS + `pg_trgm` while preserving the warning.
+  - **Live Agent B CUDA Inference Host Constraint:** Live Agent B (`unsloth/Qwen3-VL-2B-Instruct-bnb-4bit`) loading hit a Windows host virtual-memory commit ceiling (`Event ID 2004` / `torch_cpu.dll` `0xc0000005` during safetensors loading when ~6.7–8.5 GB commit remained on a host with concurrent WSL2 Docker & IDE processes). Agent B code, orchestration, and mocked/API contract tests passed cleanly, but **live CUDA inference must not be claimed as currently verified on this constrained host state** until sufficient virtual commit memory (~10+ GB free commit) is available.
+  - **Database Isolation Boundary:** `gaia_agent_reader` relies on `app.current_farm_id` session GUC + Backend/Engine parameterized predicates; never expose PostgreSQL or `gaia_agent_reader` directly to external clients.
+
+---
+
+## 8. Troubleshooting
+
+- **`text_llm_not_configured` / `agent_a_operational=false`**: Start `llama-server` (`11435`) or Ollama (`11434`) and confirm `GET /readiness` shows `text_llm.available=true`.
+- **`embedding_model_not_configured`**: Expected when `GAIA_EMBEDDING_MODEL` / `GAIA_EMBEDDING_DIMENSIONS` are unset; lexical search still works via `retrieval_mode="lexical"` or `farm_context`.
+- **`503 Missing or invalid service token`**: Ensure `GAIA_SERVICE_AUTH_TOKEN` matches `GAIA_AGENT_ENGINE_AUTH_TOKEN` in Backend `.env`.
+- **Windows `0xc0000005` / `torch_cpu.dll` when loading Agent B**: Ensure sufficient free disk space on the OS pagefile drive and free virtual commit memory (`>= 10 GB` available commit); optionally set `HF_DEACTIVATE_ASYNC_LOAD=1` to avoid concurrent weight materialization spikes.

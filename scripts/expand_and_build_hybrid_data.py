@@ -1,9 +1,9 @@
 """Build SHA-256 deduplicated expanded dataset for Stage 1 ConvNeXt & Stage 2 Qwen3-VL.
 
-1. Preserves the exact held-out test & validation images from P:\gaia\data\maharashtra_dataset
+1. Preserves the exact held-out test & validation images from <repo_root>/data/maharashtra_dataset
    (remapping Early/Late groundnut tikka into Groundnut___Tikka_Leaf_Spot).
 2. Re-stages small/fast Maharashtra datasets (<0.85 GB each) at up to 120/class into
-   P:\gaia\data\staged_cls (skipping multi-GB datasets already staged at 35/class).
+   <repo_root>/data/staged_cls (skipping multi-GB datasets already staged at 35/class).
 3. Pulls up to 120/class from already-cached PlantVillage (Tomato, Potato, Corn, Grape, etc.).
 4. Deduplicates strictly by normalized SHA-256 so zero test/val images leak into train.
 """
@@ -19,12 +19,16 @@ import shutil
 from collections import defaultdict
 from pathlib import Path
 
-os.environ["HF_HOME"] = r"P:\gaia\tmp_hf_cache"
-os.environ["HF_HUB_CACHE"] = r"P:\gaia\tmp_hf_cache\hub"
-os.environ["HF_DATASETS_CACHE"] = r"P:\gaia\tmp_hf_cache\datasets"
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+_TMP_HF = _REPO_ROOT / "tmp_hf_cache"
+_TMP_DIR = _REPO_ROOT / "tmp"
+
+os.environ.setdefault("HF_HOME", str(_TMP_HF))
+os.environ.setdefault("HF_HUB_CACHE", str(_TMP_HF / "hub"))
+os.environ.setdefault("HF_DATASETS_CACHE", str(_TMP_HF / "datasets"))
 os.environ["HF_HUB_DISABLE_SYMLINKS_WARNING"] = "1"
-os.environ["TMP"] = r"P:\gaia\tmp"
-os.environ["TEMP"] = r"P:\gaia\tmp"
+os.environ.setdefault("TMP", str(_TMP_DIR))
+os.environ.setdefault("TEMP", str(_TMP_DIR))
 
 from datasets import ClassLabel, Dataset, DatasetDict, Features, Image as HFImage, Value, load_dataset, load_from_disk
 from PIL import Image, ImageOps
@@ -32,11 +36,11 @@ from PIL import Image, ImageOps
 from gaia_vlm.maharashtra_schema import MAHARASHTRA_CLASSES, RAW_TO_CANONICAL
 from scripts.download_maharashtra_data import _clear_tmp_cache
 
-BASE_DATASET_DIR = Path(r"P:\gaia\data\maharashtra_dataset")
-STAGED_BASE_DIR = Path(r"P:\gaia\data\staged")
-STAGED_CLS_DIR = Path(r"P:\gaia\data\staged_cls")
-OUT_HYBRID_DIR = Path(r"P:\gaia\data\maharashtra_hybrid_dataset")
-PV_HF_CACHE = Path(r"P:\gaia\.cache\huggingface")
+BASE_DATASET_DIR = _REPO_ROOT / "data" / "maharashtra_dataset"
+STAGED_BASE_DIR = _REPO_ROOT / "data" / "staged"
+STAGED_CLS_DIR = _REPO_ROOT / "data" / "staged_cls"
+OUT_HYBRID_DIR = _REPO_ROOT / "data" / "maharashtra_hybrid_dataset"
+PV_HF_CACHE = _REPO_ROOT / ".cache" / "huggingface"
 
 # Small, fast datasets (<0.85 GB) to top up to 120/class for higher disease classifier accuracy.
 FAST_TOPUP_DATASETS: list[tuple[str, str]] = [

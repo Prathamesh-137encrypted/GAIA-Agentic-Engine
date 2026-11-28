@@ -10,7 +10,8 @@ import shutil
 from collections import defaultdict
 from pathlib import Path
 
-os.environ.setdefault("HF_HOME", r"P:\gaia\.cache\huggingface")
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+os.environ.setdefault("HF_HOME", str(_REPO_ROOT / ".cache" / "huggingface"))
 os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
 
 from datasets import ClassLabel, Dataset, DatasetDict, Features, Image as HFImage, Value, load_dataset, load_from_disk
@@ -18,8 +19,8 @@ from PIL import Image, ImageOps
 
 from gaia_vlm.maharashtra_schema import MAHARASHTRA_CLASSES, RAW_TO_CANONICAL
 
-STAGED_ROOT = Path(r"P:\gaia\data\staged")
-OUT_DATASET_DIR = Path(r"P:\gaia\data\maharashtra_dataset")
+STAGED_ROOT = _REPO_ROOT / "data" / "staged"
+OUT_DATASET_DIR = _REPO_ROOT / "data" / "maharashtra_dataset"
 
 
 def _to_jpeg_bytes(img: Image.Image, max_side: int = 512) -> dict:

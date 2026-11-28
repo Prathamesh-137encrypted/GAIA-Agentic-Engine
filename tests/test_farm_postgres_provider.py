@@ -142,7 +142,7 @@ def test_select_only_guard_and_url_validation() -> None:
             _assert_select_only(forbidden)
 
     with pytest.raises(ValueError, match="PostgreSQL driver"):
-        PostgresFarmDataProvider(database_url="sqlite:///P:/gaia/local.db")
+        PostgresFarmDataProvider(database_url="sqlite:///local_test.db")
 
 
 def test_unconfigured_db_and_independent_schema_readiness() -> None:

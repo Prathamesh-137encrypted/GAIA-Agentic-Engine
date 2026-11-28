@@ -7,8 +7,9 @@ import json
 import os
 from pathlib import Path
 
-os.environ.setdefault("HF_HOME", r"P:\gaia\.cache\huggingface")
-os.environ.setdefault("TORCH_HOME", r"P:\gaia\.cache\torch")
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+os.environ.setdefault("HF_HOME", str(_REPO_ROOT / ".cache" / "huggingface"))
+os.environ.setdefault("TORCH_HOME", str(_REPO_ROOT / ".cache" / "torch"))
 os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
 
 from gaia_vlm.classifier import DEFAULT_CLASSIFIER_PATH, HybridDiseaseClassifier

@@ -14,7 +14,9 @@ unless `GAIA_RUN_INTEGRATION=1`, and real pgvector/FTS SQL generation is verifie
 
 from __future__ import annotations
 
+import io
 import json
+import os
 import statistics
 import sys
 from datetime import datetime, timezone
@@ -25,6 +27,7 @@ import httpx
 import pytest
 import sqlalchemy as sa
 from fastapi.testclient import TestClient
+from PIL import Image
 
 from gaia.config import Settings as EngineSettings
 from gaia.container import Container as EngineContainer
@@ -39,7 +42,19 @@ from gaia.providers.text_llm import TextGenerationResponse, TextLLMProvider, Tex
 from gaia.services.vision_diagnosis import VisionDiagnosisService
 from gaia_vlm.serve import create_app as create_engine_app
 
-BACKEND_ROOT = Path("P:/gaia_backend")
+
+def _discover_backend_root() -> Path:
+    if env_root := os.getenv("GAIA_BACKEND_ROOT"):
+        return Path(env_root)
+    parent = Path(__file__).resolve().parents[2]
+    for candidate_name in ("GAIA-Backend", "gaia_backend"):
+        candidate = parent / candidate_name
+        if (candidate / "app" / "main.py").exists():
+            return candidate
+    return parent / "gaia_backend"
+
+
+BACKEND_ROOT = _discover_backend_root()
 
 
 def _ensure_backend_on_path() -> bool:
@@ -669,10 +684,11 @@ def test_cross_app_scenario_a_agent_a_telemetry_coverage_and_unconfigured_llm(tm
 
 def test_cross_app_scenario_b_agent_b_visual_diagnosis_and_farm_context_persistence(tmp_path: Path) -> None:
     if not _ensure_backend_on_path():
-        pytest.skip("P:\\gaia_backend repository not present for cross-app test.")
-    sample_img = Path("P:/gaia/samples/Cotton___Bacterial_Blight.jpg")
-    if not sample_img.exists():
-        pytest.skip("Sample Cotton___Bacterial_Blight.jpg not present.")
+        pytest.skip("GAIA Backend sibling repository not present for cross-app test.")
+    # Synthesize an in-memory JPEG so cross-app tests never depend on dataset image files.
+    img_buf = io.BytesIO()
+    Image.new("RGB", (64, 64), (40, 120, 40)).save(img_buf, format="JPEG")
+    sample_bytes = img_buf.getvalue()
 
     from app.infrastructure.database.models import Diagnosis
 
@@ -696,7 +712,7 @@ def test_cross_app_scenario_b_agent_b_visual_diagnosis_and_farm_context_persiste
                 "requested_actions": json.dumps(["diagnosis", "farm_context"]),
                 "allow_external_vision": "false",
             },
-            files={"image": ("Cotton___Bacterial_Blight.jpg", sample_img.read_bytes(), "image/jpeg")},
+            files={"image": ("synthetic_leaf_fixture.jpg", sample_bytes, "image/jpeg")},
         )
         assert sub.status_code == 200
         d_overview = sub.json()

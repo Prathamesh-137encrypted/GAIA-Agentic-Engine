@@ -9,7 +9,8 @@ import os
 import time
 from pathlib import Path
 
-os.environ.setdefault("HF_HOME", r"P:\gaia\.cache\huggingface")
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+os.environ.setdefault("HF_HOME", str(_REPO_ROOT / ".cache" / "huggingface"))
 os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
 
 import torch

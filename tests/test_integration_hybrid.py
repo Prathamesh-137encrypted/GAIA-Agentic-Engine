@@ -2,7 +2,8 @@ r"""Opt-in integration test exercising the real local ConvNeXt + Qwen3-VL checkp
 
 Run explicitly with:
     $env:GAIA_RUN_INTEGRATION = "1"
-    P:\gaia\venv\Scripts\python.exe -m pytest tests/test_integration_hybrid.py -v
+    $env:GAIA_HYBRID_SAMPLE_IMAGE = "/path/to/leaf.jpg"
+    .\venv\Scripts\python.exe -m pytest tests/test_integration_hybrid.py -v
 """
 
 from __future__ import annotations
@@ -22,8 +23,10 @@ RUN_INTEGRATION = os.getenv("GAIA_RUN_INTEGRATION", "").strip().lower() in {"1",
 @pytest.mark.skipif(not RUN_INTEGRATION, reason="Set GAIA_RUN_INTEGRATION=1 to run local GPU/checkpoint test.")
 def test_real_checkpoints_diagnose_sample_image() -> None:
     settings = get_settings()
-    sample = settings.repo_root / "samples" / "Cotton___Bacterial_Blight.jpg"
-    assert sample.exists(), f"Missing sample image: {sample}"
+    sample_env = os.getenv("GAIA_HYBRID_SAMPLE_IMAGE", "").strip()
+    sample = Path(sample_env) if sample_env else (settings.repo_root / "samples" / "Cotton___Bacterial_Blight.jpg")
+    if not sample.exists():
+        pytest.skip(f"Supply local leaf image via GAIA_HYBRID_SAMPLE_IMAGE to run real hybrid test (missing: {sample}).")
 
     service = VisionDiagnosisService(settings=settings)
     execution = service.diagnose_image(sample.read_bytes(), crop_hint="kapus")

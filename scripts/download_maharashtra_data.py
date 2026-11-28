@@ -1,7 +1,7 @@
 """Download and stage up to N stratified samples per class for Maharashtra crop datasets.
 
-Stages each dataset one at a time in a temporary HF cache under P:\gaia\tmp_hf_cache,
-extracts up to `per_class` images per class into P:\gaia\data\staged\<slug>, and deletes
+Stages each dataset one at a time in a temporary HF cache under <repo_root>/tmp_hf_cache,
+extracts up to `per_class` images per class into <repo_root>/data/staged/<slug>, and deletes
 the raw HF cache after each dataset so disk usage stays bounded.
 """
 
@@ -20,15 +20,17 @@ from pathlib import Path
 
 from PIL import Image, ImageOps
 
-TMP_HF_ROOT = Path(r"P:\gaia\tmp_hf_cache")
-STAGED_ROOT = Path(r"P:\gaia\data\staged")
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+TMP_HF_ROOT = _REPO_ROOT / "tmp_hf_cache"
+STAGED_ROOT = _REPO_ROOT / "data" / "staged"
+_TMP_DIR = _REPO_ROOT / "tmp"
 
-os.environ["HF_HOME"] = str(TMP_HF_ROOT)
-os.environ["HF_HUB_CACHE"] = str(TMP_HF_ROOT / "hub")
-os.environ["HF_DATASETS_CACHE"] = str(TMP_HF_ROOT / "datasets")
+os.environ.setdefault("HF_HOME", str(TMP_HF_ROOT))
+os.environ.setdefault("HF_HUB_CACHE", str(TMP_HF_ROOT / "hub"))
+os.environ.setdefault("HF_DATASETS_CACHE", str(TMP_HF_ROOT / "datasets"))
 os.environ["HF_HUB_DISABLE_SYMLINKS_WARNING"] = "1"
-os.environ["TMP"] = r"P:\gaia\tmp"
-os.environ["TEMP"] = r"P:\gaia\tmp"
+os.environ.setdefault("TMP", str(_TMP_DIR))
+os.environ.setdefault("TEMP", str(_TMP_DIR))
 
 from datasets import Dataset, Features, Image as HFImage, Value, concatenate_datasets, load_dataset
 
@@ -169,7 +171,7 @@ def main() -> None:
     args = parser.parse_args()
 
     STAGED_ROOT.mkdir(parents=True, exist_ok=True)
-    Path(r"P:\gaia\tmp").mkdir(parents=True, exist_ok=True)
+    _TMP_DIR.mkdir(parents=True, exist_ok=True)
 
     summary = []
     for slug, repo_id in DATASETS:
