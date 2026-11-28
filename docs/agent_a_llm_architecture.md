@@ -112,8 +112,13 @@ To add a future provider (e.g., Anthropic, vLLM, or HuggingFace TGI):
 
 ---
 
-## 6. Readiness & Testing Commands
+## 6. Grounding, Coverage, Knowledge & Readiness
 
+- **Numerical Grounding & Anti-Hallucination**: `PostgresFarmDataProvider` computes deterministic `authoritative_summaries` (`raw_mean_value`, `weighted_window_mean`, `unweighted_window_mean`, `reading_count`, `window_count`, `aggregation_basis`), preventing LLM window-averaging errors on unequal-size time buckets. `FarmAssistantAgent` injects compact tool projections into LLM context and runs a post-synthesis grounding safeguard against SQL facts.
+- **Sensor Coverage Distinction**: `FarmCoverageTool` classifies sensors across `currently_disabled_sensors`, `historically_disabled_sensors`, `offline_sensors`, `missing_only_sensors`, `no_historical_data`, and `unknown`, never conflating missing or offline readings with disabled sensors.
+- **Knowledge Retrieval**: With `GAIA_EMBEDDING_*` unset, `semantic_search_ready` stays `false` and `FarmSemanticSearchTool` default `hybrid` mode reports `embedding_model_not_configured`, while `FarmContextTool` falls back automatically to PostgreSQL lexical FTS + `pg_trgm` (`agent_knowledge_chunks_v`) and preserves an explicit warning.
+- **Gemini Backup Status**: `gemini-3.8-flash` is validated via `google-genai`; live cloud failover remains **not tested** until `GEMINI_API_KEY` is supplied in `.env` (mocked fallback & error-redaction tests run in default CI).
+- **Local Lifecycle Scripts**: Use `scripts/start_gaia.ps1`, `scripts/stop_gaia.ps1`, and `scripts/status_gaia.ps1` (`llama-server` runs `-ngl 0 --ctx-size 8192` to keep RTX 3050 VRAM free for Agent B).
 - `GET /readiness` (`text_llm` section): reports `configured`, `available`, `degraded`, `routing_mode`, `primary_configured`, `primary_available`, `primary_provider`, `primary_model`, `fallback_configured`, `fallback_available`, `fallback_enabled`, `gemini_key_present` (boolean only), `allow_cloud_farm_context`, `last_used_provider`, `last_used_model`, `last_fallback_used`, and `last_fallback_reason`.
 - `GET /capabilities`: reports `agent_a_operational` and `agents` based on live provider readiness (`probe_health()`).
 
@@ -122,7 +127,7 @@ To add a future provider (e.g., Anthropic, vLLM, or HuggingFace TGI):
 cd P:\gaia
 .\venv\Scripts\python.exe -m pytest -v -rs
 
-# Opt-in live local Qwen3-4B + Ollama + PostgreSQL Agent A integration tests
+# Opt-in live local Qwen3-4B + llama.cpp/Ollama + PostgreSQL Agent A integration tests
 $env:GAIA_RUN_LLM_INTEGRATION = "1"
 .\venv\Scripts\python.exe -m pytest tests/test_integration_llm_qwen_gemini.py -v -rs
 ```

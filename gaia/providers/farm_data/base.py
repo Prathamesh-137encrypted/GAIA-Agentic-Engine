@@ -19,6 +19,8 @@ class ProviderTelemetryResult(BaseModel):
     plot_id: str | None = None
     query_mode: str = "summary"
     series: list[dict[str, Any]] = Field(default_factory=list)
+    authoritative_summaries: list[dict[str, Any]] = Field(default_factory=list)
+    aggregation_notes: dict[str, Any] = Field(default_factory=dict)
     coverage_status: str = "unknown"
     timezone: str = "UTC"
     observation_count: int = 0
@@ -54,6 +56,11 @@ class ProviderCoverageResult(BaseModel):
     disabled_count: int = 0
     offline_windows: int = 0
     disabled_sensors: list[str] = Field(default_factory=list)
+    currently_disabled_sensors: list[str] = Field(default_factory=list)
+    historically_disabled_sensors: list[str] = Field(default_factory=list)
+    offline_sensors: list[str] = Field(default_factory=list)
+    missing_only_sensors: list[str] = Field(default_factory=list)
+    sensor_classifications: list[dict[str, Any]] = Field(default_factory=list)
     missing_windows: list[dict[str, Any]] = Field(default_factory=list)
 
 

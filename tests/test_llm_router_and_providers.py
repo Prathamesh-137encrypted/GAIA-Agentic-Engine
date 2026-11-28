@@ -304,6 +304,34 @@ def test_gemini_adapter_sdk_mapping_safety_errors_and_secret_redaction() -> None
     assert fake_secret not in str(ei_leak.value)
     assert "[REDACTED]" in str(ei_leak.value)
 
+    # 401 auth error & 404 model_not_found error never leak keys or crash
+    from google.genai import errors as genai_errors
+
+    class _ErrClient:
+        def __init__(self, code: int, msg: str) -> None:
+            self._err = genai_errors.APIError(code, {"error": {"message": msg}})
+
+            class _M:
+                @staticmethod
+                async def generate_content(**kw: Any):
+                    raise self._err
+
+            self.aio = type("Aio", (), {"models": _M()})()
+
+    for http_code, err_text, exp_code in (
+        (401, f"API key not valid: {fake_secret}", "auth_failed"),
+        (404, "models/bad-model is not found", "model_not_found"),
+    ):
+        g_err = GeminiTextLLMProvider(
+            api_key=fake_secret,
+            model="bad-model" if http_code == 404 else "gemini-3.8-flash",
+            client_factory=lambda key, t, _c=http_code, _m=err_text: _ErrClient(_c, _m),
+        )
+        with pytest.raises(TextLLMProviderError) as ei_api:
+            asyncio.run(g_err.generate_chat(system_prompt="Sys", messages=[TextMessage(role="user", content="hi")]))
+        assert ei_api.value.code == exp_code
+        assert fake_secret not in str(ei_api.value)
+
 
 def test_router_failover_non_retryable_blocks_and_tool_state_preservation() -> None:
     class _ScriptProvider(TextLLMProvider):

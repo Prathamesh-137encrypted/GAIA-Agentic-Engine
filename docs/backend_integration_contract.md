@@ -1,6 +1,6 @@
 # GAIA Backend ↔ GAIA Agentic Engine Integration Contract
 
-**Document Status:** Live PostgreSQL 16.15 + pgvector 0.8.6 Connected & Verified (`gaia_agent_reader`); Text LLM & Production Embedder Pending Keys
+**Document Status:** Live PostgreSQL 16.15 + pgvector 0.8.6 & Local Qwen 3 4B Connected & Verified (`gaia_agent_reader`); Gemini API Key & Production Embedder Pending Configuration
 
 **Agentic Engine Version:** `3.0.0` (`gaia_vlm.serve`, branch `feat/backend-agent-integration`)
 
@@ -403,3 +403,10 @@ GAIA_TRANSLATION_API_KEY=
 9. **Agent A LLM Provider Routing, Fallback & Policy Verification ([agent_a_llm_architecture.md](file:///P:/gaia/docs/agent_a_llm_architecture.md))**:
    - Mocked unit & router suite: `P:\gaia\venv\Scripts\python.exe -m pytest tests/test_llm_router_and_providers.py -v` verifies `TextLLMProvider` normalization, Ollama/OpenAI-compatible/Gemini request translation, `<think>` redaction, single-pass tool-calling loop, mid-loop failover without duplicate tool execution, and `GAIA_TEXT_LLM_GEMINI_ALLOW_FARM_CONTEXT=false` blocking.
    - Live Qwen 3 4B + Ollama + seeded PostgreSQL integration check: `GAIA_RUN_LLM_INTEGRATION=1 GAIA_FARM_DATABASE_URL="..." P:\gaia\venv\Scripts\python.exe -m pytest tests/test_integration_llm_qwen_gemini.py -v -rs`.
+
+---
+
+## 5. Semantic Vector Activation & Security Boundary Notes
+
+- **Enabling Vector Semantic Search**: Configure matching `GAIA_EMBEDDING_MODEL`, `GAIA_EMBEDDING_VERSION`, and `GAIA_EMBEDDING_DIMENSIONS` across Backend ingestion and Engine (`QueryEmbedderProtocol`), generate embeddings in `knowledge_chunks`, and verify `/readiness` transitions `farm_data.semantic_search_ready` from `false` to `true`. Until then, `FarmSemanticSearchTool` fails closed on `hybrid`/`vector` queries (`embedding_model_not_configured`) while `FarmContextTool` falls back automatically to PostgreSQL lexical FTS + `pg_trgm` with an explicit warning.
+- **Database Isolation & GUC Boundary**: `gaia_agent_reader` holds `SELECT`-only access on the four public `agent_*_v` views and zero access to base tables (`sensor_readings`, etc.). As documented in Backend `scripts/provision_agent_reader.sql`, `agent_*_v` row filtering relies on Engine-set `app.current_farm_id` session GUC combined with explicit parameterized `farm_id` predicates inside Backend/Engine services — it is safe within the trusted Engine boundary, not against arbitrary untrusted SQL sessions holding `gaia_agent_reader` credentials directly.

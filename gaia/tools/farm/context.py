@@ -9,7 +9,7 @@ from typing import Any
 from pydantic import BaseModel, Field
 
 from gaia.agents.agent_context import AgentContext
-from gaia.tools.base import BaseTool, SourceCitation, ToolResult
+from gaia.tools.base import BaseTool, ToolResult
 from gaia.tools.farm._auth import check_farm_scope
 from gaia.tools.farm.coverage import FarmCoverageTool
 from gaia.tools.farm.semantic_search import FarmSemanticSearchTool
@@ -109,6 +109,26 @@ class FarmContextTool(BaseTool[FarmContextInput, FarmContextOutput]):
             },
             purpose_code="farm_context_semantic",
         )
+        fallback_warning: str | None = None
+        if s_res.status == "unavailable" and s_res.reason_code == "embedding_model_not_configured":
+            fallback_warning = (
+                f"{s_res.tool_name} ({s_res.reason_code}): {s_res.message} "
+                "Fell back to PostgreSQL lexical retrieval for farm knowledge."
+            )
+            s_res, s_trace = await self._semantic.execute(
+                context,
+                {
+                    "farm_id": args.farm_id,
+                    "plot_id": args.plot_id,
+                    "query": args.query,
+                    "language": context.language,
+                    "retrieval_mode": "lexical",
+                    "time_start": args.start_time,
+                    "time_end": args.end_time,
+                    "top_k": 5,
+                },
+                purpose_code="farm_context_lexical_fallback",
+            )
 
         # Extract diagnosis time window automatically if diagnosis chunk fell outside default lookback
         if args.start_time is None and args.end_time is None and s_res.data:
@@ -123,13 +143,14 @@ class FarmContextTool(BaseTool[FarmContextInput, FarmContextOutput]):
                 start_dt = anchor - timedelta(hours=min(args.lookback_hours, 24))
                 end_dt = max(end_dt, anchor + timedelta(hours=6))
 
+        sensor_names = args.sensor_names or ["temperature", "humidity", "soil_moisture", "mq5", "mq6"]
         (t_res, _), (c_res, _) = await asyncio.gather(
             self._telemetry.execute(
                 context,
                 {
                     "farm_id": args.farm_id,
                     "plot_id": args.plot_id,
-                    "sensor_names": args.sensor_names,
+                    "sensor_names": sensor_names,
                     "start_time": start_dt,
                     "end_time": end_dt,
                     "aggregate": "summary",
@@ -159,6 +180,8 @@ class FarmContextTool(BaseTool[FarmContextInput, FarmContextOutput]):
             )
 
         warnings: list[str] = []
+        if fallback_warning:
+            warnings.append(fallback_warning)
         for r in (t_res, c_res, s_res):
             if r.status in {"unavailable", "error"} and r.message:
                 warnings.append(f"{r.tool_name} ({r.reason_code or r.status}): {r.message}")

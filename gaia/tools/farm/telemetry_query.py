@@ -44,8 +44,11 @@ SENSOR_ALIASES: dict[str, str] = {
     "soil_adc": "soil_moisture_adc",
     "soil_moisture_raw": "soil_moisture_adc",
     "mq_2": "mq2",
+    "mq2_gas": "mq2",
     "mq_5": "mq5",
+    "mq5_gas": "mq5",
     "mq_6": "mq6",
+    "mq6_gas": "mq6",
     "distance": "distance_cm",
     "ultrasonic": "distance_cm",
     "ultrasonic_cm": "distance_cm",
@@ -94,6 +97,8 @@ class FarmTelemetryQueryOutput(BaseModel):
     plot_id: str | None = None
     query_mode: str = "summary"
     series: list[dict[str, Any]] = Field(default_factory=list)
+    authoritative_summaries: list[dict[str, Any]] = Field(default_factory=list)
+    aggregation_notes: dict[str, Any] = Field(default_factory=dict)
     coverage_status: str = "unknown"
     timezone: str = "UTC"
     observation_count: int = 0
@@ -161,6 +166,8 @@ class FarmTelemetryQueryTool(BaseTool[FarmTelemetryQueryInput, FarmTelemetryQuer
             plot_id=res.plot_id,
             query_mode=res.query_mode,
             series=res.series,
+            authoritative_summaries=res.authoritative_summaries,
+            aggregation_notes=res.aggregation_notes,
             coverage_status=res.coverage_status,
             timezone=res.timezone,
             observation_count=res.observation_count,

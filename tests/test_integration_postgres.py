@@ -27,7 +27,10 @@ from gaia.agents.agent_context import AgentContext
 from gaia.config import Settings, get_settings
 from gaia.container import Container
 from gaia.pipeline_b.schemas import TrustedBackendContext
-from gaia.providers.farm_data.postgres import PostgresFarmDataProvider, PostgresSchemaMapping
+from gaia.providers.farm_data.postgres import (
+    PostgresFarmDataProvider,
+    PostgresSchemaMapping,
+)
 from gaia.services.vision_diagnosis import VisionDiagnosisService
 from gaia.tools.farm.context import FarmContextTool
 from gaia.tools.farm.coverage import FarmCoverageTool
@@ -261,6 +264,50 @@ def test_live_postgres_readonly_connectivity_and_tools(tmp_path: Path) -> None:
             assert r_agg.status == "success", f"Aggregate mode {agg_mode!r} failed"
             assert r_agg.data["series"][0]["reading_count"] == sum_map["soil_moisture"]["reading_count"]
 
+        # Independent direct SQL check across 72h for seeded soil_moisture (6, 40.7333%, 38.5..42.5) and humidity (7, 69.0%, 64..74)
+        start_72 = now - timedelta(hours=72)
+        for expected_sensor, exp_cnt, exp_avg, exp_min, exp_max in (
+            ("soil_moisture", 6, 40.7333, 38.5, 42.5),
+            ("humidity", 7, 69.0, 64.0, 74.0),
+        ):
+            r_s, _ = asyncio.run(
+                tel_tool.execute(
+                    ctx,
+                    {
+                        "farm_id": farm_id,
+                        "plot_id": plot_id,
+                        "sensor_names": [expected_sensor],
+                        "start_time": start_72,
+                        "end_time": now,
+                        "aggregate": "summary",
+                    },
+                )
+            )
+            assert r_s.status == "success"
+            row_s = r_s.data["authoritative_summaries"][0]
+            assert row_s["reading_count"] == exp_cnt
+            assert row_s["mean_value"] == pytest.approx(exp_avg, abs=1e-4)
+            assert row_s["min_value"] == pytest.approx(exp_min, abs=1e-4)
+            assert row_s["max_value"] == pytest.approx(exp_max, abs=1e-4)
+
+            # Even with window_minutes=15, authoritative_summaries retains weighted/raw rollup (not unweighted window mean)
+            r_w, _ = asyncio.run(
+                tel_tool.execute(
+                    ctx,
+                    {
+                        "farm_id": farm_id,
+                        "plot_id": plot_id,
+                        "sensor_names": [expected_sensor],
+                        "start_time": start_72,
+                        "end_time": now,
+                        "window_minutes": 15,
+                    },
+                )
+            )
+            assert r_w.status == "success"
+            assert r_w.data["authoritative_summaries"][0]["reading_count"] == exp_cnt
+            assert r_w.data["authoritative_summaries"][0]["mean_value"] == pytest.approx(exp_avg, abs=1e-4)
+
         # Independent direct SQL check on soil_moisture valid readings inside agent_raw_telemetry_v
         direct_sm = prov._run_readonly_sync(
             "SELECT count(*)::int AS cnt, avg(value) AS avg_v, min(value) AS min_v, max(value) AS max_v "
@@ -290,6 +337,10 @@ def test_live_postgres_readonly_connectivity_and_tools(tmp_path: Path) -> None:
         assert r_cov.data["raw_status_summary"].get("offline", 0) == 9
         assert r_cov.data["disabled_count"] >= 3
         assert r_cov.data["offline_windows"] > 0
+        assert r_cov.data["currently_disabled_sensors"] == []
+        assert "soil_moisture_adc" in r_cov.data["historically_disabled_sensors"]
+        assert "mq2" in r_cov.data["missing_only_sensors"]
+        assert "mq2" not in r_cov.data["currently_disabled_sensors"]
         # Missing sensor data (mq2 has 0 readings) must never be fabricated as 0.0
         r_mq2, _ = asyncio.run(
             tel_tool.execute(
@@ -346,11 +397,13 @@ def test_live_postgres_readonly_connectivity_and_tools(tmp_path: Path) -> None:
         assert r_fc.data["coverage_and_quality"] is not None
         assert any("embedding_model_not_configured" in w for w in r_fc.data["warnings"])
 
-        # 7. Engine /readiness + /capabilities + Agent A with live PG
+        # 7. Engine /readiness + /capabilities + Agent A with live PG (text LLM unconfigured)
         cfg = Settings(
             farm_database_url=settings.farm_database_url,
             farm_schema=schema,
             service_auth_token="pg-integration-token",
+            text_llm_routing_mode="none",
+            text_llm_provider="none",
         )
         container = Container.build(settings=cfg, farm_provider=prov, text_llm_provider=None)
         client = TestClient(create_app(container=container))

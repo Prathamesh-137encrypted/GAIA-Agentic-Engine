@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 import time
 from datetime import datetime, timedelta, timezone
 from typing import Any
@@ -63,6 +64,18 @@ _FARM_TOOLS = frozenset(
 )
 _AGENT_A_ALLOW_SET = frozenset(AGENT_A_ALLOWLIST)
 _LLM_SKIPPED_TOOLS = frozenset({"translation", "treatment_verification"})
+_BUCKET_CUE_RE = re.compile(
+    r"\b(?:hourly|per hour|every \d+\s*min(?:ute)?s?|15[- ]?min(?:ute)?s?|bucket|buckets|window by window|each window|time[- ]?series|raw readings?)\b",
+    flags=re.IGNORECASE,
+)
+_MEASURE_CLAIM_RE = re.compile(
+    r"(?P<val>-?\d+(?:\.\d+)?)\s*(?:%|°C|degC|ADC|cm\b|V\b)",
+    flags=re.IGNORECASE,
+)
+_METRIC_WORD_NUM_RE = re.compile(
+    r"\b(?:average|averaged|avg|mean|minimum|min|maximum|max)\b[^.\n]{0,48}?\b(?P<val>-?\d+(?:\.\d+)?)\b(?!\s*(?:hours?|days?|minutes?|mins?|seconds?|weeks?|months?|years?|windows?|sensors?|readings?)\b)",
+    flags=re.IGNORECASE,
+)
 
 
 def _dedupe_sources(results: list[ToolResult]) -> list[SourceCitation]:
@@ -77,22 +90,35 @@ def _dedupe_sources(results: list[ToolResult]) -> list[SourceCitation]:
     return merged
 
 
-def _extract_observations(results_by_name: dict[str, ToolResult]) -> list[NumericalObservation]:
+def _extract_observations(results: list[ToolResult] | dict[str, ToolResult]) -> list[NumericalObservation]:
+    iterable = results.values() if isinstance(results, dict) else results
     rows: list[dict[str, Any]] = []
-    tel = results_by_name.get("farm_telemetry_query")
-    if tel and tel.status == "success" and tel.data:
-        rows.extend(tel.data.get("series") or [])
-
-    fc = results_by_name.get("farm_context")
-    if fc and fc.status == "success" and fc.data:
-        sobs = fc.data.get("sensor_observations") or {}
-        if isinstance(sobs, dict):
-            rows.extend(sobs.get("series") or [])
+    for res in iterable:
+        if res.status != "success" or not res.data:
+            continue
+        if res.tool_name == "farm_telemetry_query":
+            rows.extend(res.data.get("authoritative_summaries") or res.data.get("series") or [])
+        elif res.tool_name == "farm_context":
+            sobs = res.data.get("sensor_observations") or {}
+            if isinstance(sobs, dict):
+                rows.extend(sobs.get("authoritative_summaries") or sobs.get("series") or [])
 
     observations: list[NumericalObservation] = []
+    seen_keys: set[tuple[Any, ...]] = set()
     for row in rows:
         if not isinstance(row, dict) or not row.get("sensor_name"):
             continue
+        dedupe_key = (
+            row.get("sensor_name"),
+            row.get("mean_value"),
+            row.get("reading_count"),
+            row.get("window_start"),
+            row.get("recorded_at"),
+            row.get("value"),
+        )
+        if dedupe_key in seen_keys:
+            continue
+        seen_keys.add(dedupe_key)
         observations.append(
             NumericalObservation(
                 sensor_name=str(row["sensor_name"]),
@@ -108,9 +134,46 @@ def _extract_observations(results_by_name: dict[str, ToolResult]) -> list[Numeri
                 window_start=str(row["window_start"]) if row.get("window_start") is not None else None,
                 recorded_at=str(row["recorded_at"]) if row.get("recorded_at") is not None else None,
                 value=row.get("value"),
+                weighted_window_mean=row.get("weighted_window_mean"),
+                unweighted_window_mean=row.get("unweighted_window_mean"),
+                raw_mean_value=row.get("raw_mean_value"),
+                window_count=row.get("window_count"),
+                aggregation_basis=row.get("aggregation_basis"),
             )
         )
     return observations
+
+
+def _format_coverage_summary(coverage: dict[str, Any]) -> str:
+    overall = str(coverage.get("overall_status") or "unknown")
+    curr_dis = [str(s) for s in (coverage.get("currently_disabled_sensors") or coverage.get("disabled_sensors") or [])]
+    hist_dis = [str(s) for s in (coverage.get("historically_disabled_sensors") or [])]
+    offline_list = [str(s) for s in (coverage.get("offline_sensors") or [])]
+    missing_only = [str(s) for s in (coverage.get("missing_only_sensors") or [])]
+    miss_total = int(coverage.get("missing_readings_count") or 0)
+    dis_total = int(coverage.get("disabled_count") or 0)
+    off_wins = int(coverage.get("offline_windows") or 0)
+
+    cls_rows = coverage.get("sensor_classifications") or []
+    hist_details = [
+        f"{c['sensor_name']}(disabled_count={c['disabled_count']})"
+        for c in cls_rows
+        if isinstance(c, dict) and not c.get("currently_disabled") and int(c.get("disabled_count") or 0) > 0
+    ]
+
+    clauses = [
+        f"Sensor coverage overall_status={overall} (offline_windows={off_wins}, missing_readings_count={miss_total}, historical_disabled_windows={dis_total}).",
+        f"Currently disabled sensors: {', '.join(curr_dis) if curr_dis else 'none'}.",
+    ]
+    if hist_details or hist_dis:
+        clauses.append(
+            f"Historically disabled intervals (disabled_count>0): {', '.join(hist_details or hist_dis)}."
+        )
+    if offline_list:
+        clauses.append(f"Currently offline sensors (not disabled): {', '.join(offline_list)}.")
+    if missing_only:
+        clauses.append(f"Sensors with missing readings only (disabled=false, disabled_count=0): {', '.join(missing_only)}.")
+    return " ".join(clauses)
 
 
 def _format_measurements_summary(
@@ -125,14 +188,324 @@ def _format_measurements_summary(
         if obs.value is not None:
             parts.append(f"{obs.sensor_name}: {obs.value}{unit_suffix} (at {obs.recorded_at}, status={obs.quality_status})")
         elif obs.reading_count > 0 and obs.mean_value is not None:
-            parts.append(
-                f"{obs.sensor_name}: avg={obs.mean_value}{unit_suffix}, min={obs.min_value}, max={obs.max_value}, readings={obs.reading_count}, status={obs.quality_status}"
+            detail_bits = [f"avg={obs.mean_value}{unit_suffix}"]
+            if obs.raw_mean_value is not None and obs.weighted_window_mean is not None:
+                detail_bits.append(f"raw_avg={obs.raw_mean_value}{unit_suffix}")
+                detail_bits.append(f"weighted_window_avg={obs.weighted_window_mean}{unit_suffix}")
+            elif obs.weighted_window_mean is not None:
+                detail_bits.append(f"weighted_window_avg={obs.weighted_window_mean}{unit_suffix}")
+            if (
+                obs.unweighted_window_mean is not None
+                and obs.window_count
+                and obs.window_count > 1
+                and abs(obs.unweighted_window_mean - obs.mean_value) > 1e-4
+            ):
+                detail_bits.append(
+                    f"unweighted_window_avg={obs.unweighted_window_mean}{unit_suffix} across {obs.window_count} windows"
+                )
+            detail_bits.extend(
+                [
+                    f"min={obs.min_value}",
+                    f"max={obs.max_value}",
+                    f"readings={obs.reading_count}",
+                    f"status={obs.quality_status}",
+                ]
             )
+            parts.append(f"{obs.sensor_name}: {', '.join(detail_bits)}.")
         else:
-            parts.append(f"{obs.sensor_name}: no valid readings recorded (readings={obs.reading_count}, status={obs.quality_status})")
+            parts.append(f"{obs.sensor_name}: no valid readings recorded (readings={obs.reading_count}, status={obs.quality_status}).")
     if coverage:
-        parts.append(f"Sensor coverage overall_status={coverage.get('overall_status', 'unknown')}.")
+        parts.append(_format_coverage_summary(coverage))
     return " ".join(parts)
+
+
+def _compact_tool_data_for_llm(tool_name: str, data: dict[str, Any] | None) -> dict[str, Any] | None:
+    """Return a token-budgeted projection of tool data for LLM context (keeping raw_results uncropped)."""
+    if not isinstance(data, dict):
+        return data
+
+    if tool_name == "farm_coverage":
+        compact: dict[str, Any] = {
+            k: data[k]
+            for k in (
+                "farm_id",
+                "plot_id",
+                "overall_status",
+                "currently_disabled_sensors",
+                "historically_disabled_sensors",
+                "offline_sensors",
+                "missing_only_sensors",
+                "notes",
+            )
+            if k in data
+        }
+        classifications = data.get("sensor_classifications")
+        if isinstance(classifications, list) and classifications:
+            compact["sensor_classifications"] = [
+                {
+                    k: c[k]
+                    for k in (
+                        "sensor_name",
+                        "telemetry_state",
+                        "currently_disabled",
+                        "historically_disabled",
+                        "disabled_count",
+                        "missing_count",
+                        "offline_windows",
+                        "completeness_pct",
+                    )
+                    if isinstance(c, dict) and k in c
+                }
+                for c in classifications[:16]
+            ]
+        elif isinstance(data.get("devices"), list):
+            compact["devices"] = data["devices"][:16]
+        return compact
+
+    if tool_name == "farm_telemetry_query":
+        qmode = str(data.get("query_mode") or "").lower()
+        compact = {
+            k: data[k]
+            for k in ("farm_id", "plot_id", "query_mode", "unit_note", "warnings", "authoritative_summaries")
+            if k in data
+        }
+        if qmode in {"raw", "window"} and isinstance(data.get("series"), list):
+            series = data["series"]
+            compact["series"] = series[:10]
+            if len(series) > 10:
+                compact["series_truncated_count"] = len(series) - 10
+        return compact
+
+    if tool_name == "farm_semantic_search":
+        compact = {
+            k: data[k]
+            for k in ("farm_id", "plot_id", "retrieval_mode_used", "embedding_configured", "warnings")
+            if k in data
+        }
+        if isinstance(data.get("chunks"), list):
+            compact["chunks"] = [
+                {
+                    "chunk_id": c.get("chunk_id"),
+                    "source_type": c.get("source_type"),
+                    "language": c.get("language"),
+                    "time_start": c.get("time_start"),
+                    "time_end": c.get("time_end"),
+                    "score": c.get("score"),
+                    "retrieval_type": c.get("retrieval_type"),
+                    "text": str(c.get("text") or "")[:360],
+                }
+                for c in data["chunks"][:4]
+                if isinstance(c, dict)
+            ]
+        return compact
+
+    if tool_name == "farm_context":
+        compact = {
+            k: data[k]
+            for k in ("farm_id", "plot_id", "observation_period", "warnings")
+            if k in data
+        }
+        if isinstance(data.get("sensor_observations"), dict):
+            compact["sensor_observations"] = _compact_tool_data_for_llm(
+                "farm_telemetry_query", data["sensor_observations"]
+            )
+        if isinstance(data.get("coverage_and_quality"), dict):
+            compact["coverage_and_quality"] = _compact_tool_data_for_llm(
+                "farm_coverage", data["coverage_and_quality"]
+            )
+        for key in ("historical_summaries", "knowledge_chunks"):
+            items = data.get(key)
+            if isinstance(items, list):
+                compact[key] = [
+                    {
+                        "chunk_id": c.get("chunk_id"),
+                        "source_type": c.get("source_type"),
+                        "language": c.get("language"),
+                        "time_start": c.get("time_start"),
+                        "time_end": c.get("time_end"),
+                        "score": c.get("score"),
+                        "text": str(c.get("text") or "")[:320],
+                    }
+                    for c in items[:4]
+                    if isinstance(c, dict)
+                ]
+        return compact
+
+    return data
+
+
+def _allowed_numeric_tokens(
+    observations: list[NumericalObservation],
+    raw_results: list[ToolResult],
+    coverage: dict[str, Any] | None,
+) -> set[float]:
+    allowed: set[float] = set()
+
+    def _add_val(v: Any) -> None:
+        if v is None or isinstance(v, bool):
+            return
+        try:
+            fv = float(v)
+        except (TypeError, ValueError):
+            return
+        allowed.add(fv)
+        for dp in (0, 1, 2, 3, 4):
+            allowed.add(round(fv, dp))
+
+    for obs in observations:
+        for attr in (
+            obs.mean_value,
+            obs.weighted_window_mean,
+            obs.raw_mean_value,
+            obs.min_value,
+            obs.max_value,
+            obs.stddev_value,
+            obs.first_value,
+            obs.last_value,
+            obs.reading_count,
+            obs.window_count,
+            obs.value,
+        ):
+            _add_val(attr)
+    for res in raw_results:
+        if not res.data:
+            continue
+        series_list: list[dict[str, Any]] = []
+        if res.tool_name == "farm_telemetry_query":
+            series_list = list(res.data.get("series") or []) + list(res.data.get("authoritative_summaries") or [])
+        elif res.tool_name == "farm_context":
+            sobs = res.data.get("sensor_observations") or {}
+            series_list = list(sobs.get("series") or []) + list(sobs.get("authoritative_summaries") or [])
+        for row in series_list:
+            if not isinstance(row, dict):
+                continue
+            for k in ("mean_value", "min_value", "max_value", "stddev_value", "first_value", "last_value", "reading_count", "value"):
+                _add_val(row.get(k))
+    if coverage:
+        for k in ("completeness_pct", "missing_readings_count", "disabled_count", "offline_windows"):
+            _add_val(coverage.get(k))
+        _add_val(len(coverage.get("devices") or []))
+        for dev in coverage.get("devices") or []:
+            if isinstance(dev, dict):
+                for k in ("completeness_pct", "missing_count", "disabled_count", "offline_windows"):
+                    _add_val(dev.get(k))
+    return allowed
+
+
+def _is_number_authorized(val: float, allowed: set[float]) -> bool:
+    return any(abs(val - ref) <= 1e-3 for ref in allowed)
+
+
+def _validate_and_ground_prose(
+    *,
+    answer_en: str,
+    interpretation_en: str,
+    key_findings_en: list[str],
+    observations: list[NumericalObservation],
+    raw_results: list[ToolResult],
+    coverage: dict[str, Any] | None,
+    warnings: list[str],
+) -> tuple[str, str, list[str]]:
+    """Enforce authoritative SQL telemetry and coverage distinctions in final prose."""
+    allowed_nums = _allowed_numeric_tokens(observations, raw_results, coverage)
+    has_farm_results = any(
+        r.tool_name in {"farm_telemetry_query", "farm_coverage", "farm_context"} and r.status in {"success", "empty"}
+        for r in raw_results
+    )
+    if not has_farm_results:
+        return answer_en, interpretation_en, key_findings_en
+
+    conflict_found = False
+    empty_sensors = [
+        obs.sensor_name for obs in observations if obs.reading_count == 0 and obs.value is None
+    ]
+
+    for text_block in (answer_en, interpretation_en, *key_findings_en):
+        if not text_block:
+            continue
+        for pat in (_MEASURE_CLAIM_RE, _METRIC_WORD_NUM_RE):
+            for m in pat.finditer(text_block):
+                try:
+                    num = float(m.group("val"))
+                except ValueError:
+                    continue
+                if empty_sensors and not observations and num == 0.0:
+                    conflict_found = True
+                    break
+                if allowed_nums and not _is_number_authorized(num, allowed_nums):
+                    conflict_found = True
+                    break
+            if conflict_found:
+                break
+
+    if coverage:
+        missing_only = [str(s).lower() for s in (coverage.get("missing_only_sensors") or [])]
+        curr_dis = {str(s).lower() for s in (coverage.get("currently_disabled_sensors") or coverage.get("disabled_sensors") or [])}
+        hist_dis = {str(s).lower() for s in (coverage.get("historically_disabled_sensors") or [])}
+        combined_lower = f"{answer_en} {interpretation_en}".lower()
+        for bad_s in missing_only:
+            if bad_s in curr_dis or bad_s in hist_dis:
+                continue
+            if re.search(rf"disabled[^.\n]{{0,80}}\b{re.escape(bad_s)}\b|\b{re.escape(bad_s)}\b[^.\n]{{0,40}}disabled", combined_lower):
+                conflict_found = True
+                break
+
+    # Always ensure authoritative SQL measurement summary is clearly present without false claims
+    factual_lines: list[str] = []
+    for obs in observations:
+        unit_s = f" {obs.unit}" if obs.unit else ""
+        if obs.value is not None:
+            factual_lines.append(
+                f"{obs.sensor_name}: {obs.value}{unit_s} (recorded_at={obs.recorded_at}, status={obs.quality_status})."
+            )
+        elif obs.reading_count > 0 and obs.mean_value is not None:
+            line = (
+                f"{obs.sensor_name}: authoritative mean is {obs.mean_value}{unit_s} across {obs.reading_count} "
+                f"readings (min {obs.min_value}{unit_s}, max {obs.max_value}{unit_s}, status={obs.quality_status})."
+            )
+            if (
+                obs.unweighted_window_mean is not None
+                and obs.window_count
+                and obs.window_count > 1
+                and abs(obs.unweighted_window_mean - obs.mean_value) > 1e-4
+            ):
+                line += (
+                    f" (Computed from raw readings/weighted windows; an unweighted average of the "
+                    f"{obs.window_count} window means would be {obs.unweighted_window_mean}{unit_s}.)"
+                )
+            factual_lines.append(line)
+        else:
+            factual_lines.append(
+                f"{obs.sensor_name}: no valid readings were recorded (reading_count={obs.reading_count}, status={obs.quality_status})."
+            )
+
+    if coverage:
+        factual_lines.append(_format_coverage_summary(coverage))
+
+    if conflict_found:
+        warnings.append("Grounding safeguard corrected unverified numeric or coverage prose against authoritative SQL data.")
+        fixed_answer = " ".join(factual_lines) if factual_lines else answer_en
+        clean_findings = [
+            f for f in key_findings_en
+            if not any(
+                not _is_number_authorized(float(m.group("val")), allowed_nums)
+                for pat in (_MEASURE_CLAIM_RE, _METRIC_WORD_NUM_RE)
+                for m in pat.finditer(f)
+            )
+        ] if allowed_nums else []
+        return fixed_answer, interpretation_en if not factual_lines else "Derived strictly from verified PostgreSQL telemetry and coverage views.", (clean_findings or factual_lines[:4])
+
+    if factual_lines and observations:
+        # Ensure exact authoritative numbers appear if omitted or imprecise
+        has_exact_mean = any(
+            obs.mean_value is None or str(obs.mean_value) in answer_en or f"{obs.mean_value:.2f}" in answer_en
+            for obs in observations
+            if obs.reading_count > 0
+        )
+        if not has_exact_mean:
+            return f"{' '.join(factual_lines)} {answer_en}".strip(), interpretation_en, key_findings_en
+
+    return answer_en, interpretation_en, key_findings_en
 
 
 def _history_to_messages(history: tuple[Any, ...]) -> list[TextMessage]:
@@ -220,8 +593,10 @@ class FarmAssistantAgent:
         if tool_name in _FARM_TOOLS:
             if not args.get("farm_id") and tctx.farm_authorized and tctx.authorized_farm_id:
                 args["farm_id"] = tctx.authorized_farm_id
-            if "plot_id" not in args and tctx.farm_authorized and tctx.authorized_plot_id:
+            if not args.get("plot_id") and tctx.farm_authorized and tctx.authorized_plot_id:
                 args["plot_id"] = tctx.authorized_plot_id
+        if tool_name == "farm_coverage" and not args.get("device_id") and tctx.authorized_device_id:
+            args["device_id"] = tctx.authorized_device_id
         if tool_name in {"farm_telemetry_query", "farm_coverage"}:
             args.setdefault("start_time", default_start.isoformat())
             args.setdefault("end_time", now_dt.isoformat())
@@ -230,6 +605,8 @@ class FarmAssistantAgent:
                 args["sensor_names"] = args.pop("sensors")
             if isinstance(args.get("sensor_names"), str):
                 args["sensor_names"] = [args["sensor_names"]]
+            if args.get("window_minutes") is not None and not _BUCKET_CUE_RE.search(context.message):
+                args.pop("window_minutes", None)
         if tool_name == "weather" and tctx.registered_farm_location is not None:
             args.setdefault("latitude", tctx.registered_farm_location.latitude)
             args.setdefault("longitude", tctx.registered_farm_location.longitude)
@@ -475,20 +852,37 @@ class FarmAssistantAgent:
                         calls_used += 1
                         if tc.name in _FARM_TOOLS and res.status == "success":
                             contains_farm_context = True
-                        tool_payload = {
+                        compact_data = _compact_tool_data_for_llm(res.tool_name, res.data)
+                        tool_payload: dict[str, Any] = {
                             "tool_name": res.tool_name,
                             "status": res.status,
                             "reason_code": res.reason_code,
                             "message": res.message,
-                            "data": res.data,
-                            "sources": [s.model_dump() for s in res.sources],
+                            "data": compact_data,
+                            "sources": [
+                                {"source_type": s.source_type, "source_id": s.source_id, "title": s.title}
+                                for s in res.sources[:5]
+                            ],
                         }
+                        if res.tool_name in {"farm_telemetry_query", "farm_coverage", "farm_context"} and res.data:
+                            res_obs = _extract_observations([res])
+                            res_cov = (
+                                res.data
+                                if res.tool_name == "farm_coverage"
+                                else (res.data.get("coverage_and_quality") if res.tool_name == "farm_context" else None)
+                            )
+                            tool_payload["authoritative_facts"] = _format_measurements_summary(res_obs, res_cov)
+                        if res.tool_name == "farm_semantic_search" and res.reason_code == "embedding_model_not_configured":
+                            tool_payload["hint"] = (
+                                "Vector embeddings are unconfigured; retry farm_semantic_search with retrieval_mode='lexical' "
+                                "or call farm_context for PostgreSQL keyword/FTS scouting notes and AI summaries."
+                            )
                         conv.append(
                             TextMessage(
                                 role="tool",
                                 tool_call_id=tc.call_id,
                                 name=tc.name,
-                                content=json.dumps(tool_payload, default=str)[:18000],
+                                content=json.dumps(tool_payload, default=str)[:3200],
                             )
                         )
                     continue
@@ -527,7 +921,12 @@ class FarmAssistantAgent:
                         calls_used += len(det_results)
                         contains_farm_context = True
                         bundle = [
-                            {"tool_name": r.tool_name, "status": r.status, "reason_code": r.reason_code, "data": r.data}
+                            {
+                                "tool_name": r.tool_name,
+                                "status": r.status,
+                                "reason_code": r.reason_code,
+                                "data": _compact_tool_data_for_llm(r.tool_name, r.data),
+                            }
                             for r in det_results
                         ]
                         conv.append(
@@ -535,7 +934,7 @@ class FarmAssistantAgent:
                                 role="user",
                                 content=(
                                     "Ground your response strictly on these authorized farm tool results:\n"
-                                    + json.dumps(bundle, default=str)[:18000]
+                                    + json.dumps(bundle, default=str)[:4500]
                                 ),
                             )
                         )
@@ -624,7 +1023,7 @@ class FarmAssistantAgent:
             results_by_name["treatment_verification"] = ver_res
 
         # Extract factual SQL observations & tool/unavailable states
-        observations = _extract_observations(results_by_name)
+        observations = _extract_observations(raw_results)
         cov_data: dict[str, Any] | None = None
         if "farm_coverage" in results_by_name and results_by_name["farm_coverage"].data:
             cov_data = results_by_name["farm_coverage"].data
@@ -683,24 +1082,31 @@ class FarmAssistantAgent:
                 text_gen_status = "unavailable"
             else:
                 assert self._text_llm is not None
+                compact_cov = _compact_tool_data_for_llm("farm_coverage", cov_data) if cov_data else None
+                sem_res_obj = results_by_name.get("farm_semantic_search")
+                compact_sem = (
+                    _compact_tool_data_for_llm("farm_semantic_search", sem_res_obj.data)
+                    if sem_res_obj and sem_res_obj.data
+                    else (
+                        _compact_tool_data_for_llm(
+                            "farm_context",
+                            {
+                                "historical_summaries": fc_res.data.get("historical_summaries", []),
+                                "knowledge_chunks": fc_res.data.get("knowledge_chunks", []),
+                            },
+                        )
+                        if fc_res and fc_res.data
+                        else None
+                    )
+                )
                 evidence_bundle = {
                     "mode": context.mode,
                     "question": context.message,
                     "farm_authorized": tctx.farm_authorized,
                     "retrieved_measurements_summary": measurements_summary,
                     "numerical_observations": [o.model_dump() for o in observations],
-                    "sensor_coverage": cov_data,
-                    "semantic_chunks": (
-                        (results_by_name.get("farm_semantic_search").data if results_by_name.get("farm_semantic_search") else None)
-                        or (
-                            {
-                                "historical_summaries": fc_res.data.get("historical_summaries", []),
-                                "knowledge_chunks": fc_res.data.get("knowledge_chunks", []),
-                            }
-                            if fc_res and fc_res.data
-                            else None
-                        )
-                    ),
+                    "sensor_coverage": compact_cov,
+                    "semantic_chunks": compact_sem,
                     "weather": results_by_name["weather"].data if "weather" in results_by_name and results_by_name["weather"].data else None,
                     "web_search": results_by_name["web_search"].data if "web_search" in results_by_name and results_by_name["web_search"].data else None,
                     "remedy_research": results_by_name["remedy_research"].data if "remedy_research" in results_by_name and results_by_name["remedy_research"].data else None,
@@ -764,6 +1170,17 @@ class FarmAssistantAgent:
                 unavailable_integrations.append("text_llm")
                 if observations:
                     answer_en += f" Retrieved SQL measurements: {measurements_summary}"
+
+        if text_gen_status == "applied":
+            answer_en, interpretation_en, key_findings_en = _validate_and_ground_prose(
+                answer_en=answer_en,
+                interpretation_en=interpretation_en,
+                key_findings_en=key_findings_en,
+                observations=observations,
+                raw_results=raw_results,
+                coverage=cov_data,
+                warnings=warnings,
+            )
 
         # Optional post-synthesis translation without mutating numerical observations or sources
         display_answer = answer_en

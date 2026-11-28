@@ -85,6 +85,7 @@ class ToolCallRequest(BaseModel):
     name: str
     arguments: dict[str, Any] = Field(default_factory=dict)
     raw_arguments: str | None = None
+    thought_signature: str | None = None
 
 
 class TextMessage(BaseModel):

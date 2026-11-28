@@ -54,6 +54,11 @@ class NumericalObservation(BaseModel):
     window_start: str | None = None
     recorded_at: str | None = None
     value: float | None = None
+    weighted_window_mean: float | None = None
+    unweighted_window_mean: float | None = None
+    raw_mean_value: float | None = None
+    window_count: int | None = None
+    aggregation_basis: str | None = None
     source: Literal["sql_telemetry"] = "sql_telemetry"
 
 

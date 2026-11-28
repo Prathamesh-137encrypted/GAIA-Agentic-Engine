@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import base64
 import json
 import time
 from collections.abc import Callable
@@ -112,9 +113,15 @@ class GeminiTextLLMProvider(TextLLMProvider):
                 if m.content:
                     parts.append(genai_types.Part.from_text(text=m.content))
                 for tc in m.tool_calls:
-                    parts.append(
-                        genai_types.Part.from_function_call(name=tc.name, args=dict(tc.arguments))
-                    )
+                    part_kw: dict[str, Any] = {
+                        "function_call": genai_types.FunctionCall(name=tc.name, args=dict(tc.arguments))
+                    }
+                    if tc.thought_signature:
+                        try:
+                            part_kw["thought_signature"] = base64.b64decode(tc.thought_signature)
+                        except ValueError:
+                            pass
+                    parts.append(genai_types.Part(**part_kw))
                 if parts:
                     contents.append(genai_types.Content(role="model", parts=parts))
             else:
@@ -256,6 +263,17 @@ class GeminiTextLLMProvider(TextLLMProvider):
                 )
 
         parsed_calls: list[ToolCallRequest] = []
+        raw_sigs: list[str | None] = []
+        if candidates:
+            cand_content = getattr(candidates[0], "content", None)
+            for p in (getattr(cand_content, "parts", None) or []):
+                if getattr(p, "function_call", None) is not None:
+                    sig_bytes = getattr(p, "thought_signature", None)
+                    raw_sigs.append(
+                        base64.b64encode(sig_bytes).decode("ascii")
+                        if isinstance(sig_bytes, (bytes, bytearray))
+                        else None
+                    )
         raw_fcs = getattr(resp, "function_calls", None) or []
         for idx, fc in enumerate(raw_fcs):
             fname = str(getattr(fc, "name", "") or "").strip()
@@ -269,6 +287,7 @@ class GeminiTextLLMProvider(TextLLMProvider):
                     name=fname,
                     arguments=args,
                     raw_arguments=json.dumps(args),
+                    thought_signature=raw_sigs[idx] if idx < len(raw_sigs) else None,
                 )
             )
 

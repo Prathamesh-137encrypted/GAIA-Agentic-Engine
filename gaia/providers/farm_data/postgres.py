@@ -490,15 +490,19 @@ class PostgresFarmDataProvider(FarmDataProvider):
         )
         return sql, params
 
-    @staticmethod
-    def _merge_windows_and_open_tail(
+    @classmethod
+    def _compute_authoritative_rollups(
+        cls,
         *,
         window_rows: list[dict[str, Any]],
         raw_rows: list[dict[str, Any]],
-        include_window_buckets: bool,
-    ) -> list[dict[str, Any]]:
+        requested_sensors: list[str] | None = None,
+        raw_truncated: bool = False,
+    ) -> tuple[list[dict[str, Any]], dict[str, Any], dict[str, list[dict[str, Any]]]]:
+        """Compute deterministic weighted + raw rollups without ever using unweighted unequal-window means."""
         win_by_sensor: dict[str, list[dict[str, Any]]] = defaultdict(list)
-        raw_by_sensor: dict[str, list[dict[str, Any]]] = defaultdict(list)
+        uncovered_raw_by_sensor: dict[str, list[dict[str, Any]]] = defaultdict(list)
+        all_valid_raw_by_sensor: dict[str, list[dict[str, Any]]] = defaultdict(list)
         covered_by_sensor: dict[str, list[tuple[datetime, datetime]]] = defaultdict(list)
 
         for r in window_rows:
@@ -511,27 +515,35 @@ class PostgresFarmDataProvider(FarmDataProvider):
 
         for r in raw_rows:
             sname = str(r["sensor_name"])
+            if str(r.get("quality_status") or "ok").lower() in {"ok", "recorded"} and r.get("value") is not None:
+                all_valid_raw_by_sensor[sname].append(r)
             ts = _as_utc(r.get("recorded_at"))
             if ts is not None and any(ws <= ts < we for ws, we in covered_by_sensor[sname]):
                 continue
-            raw_by_sensor[sname].append(r)
+            uncovered_raw_by_sensor[sname].append(r)
 
-        if include_window_buckets and win_by_sensor and not any(raw_by_sensor.values()):
-            return window_rows
-
-        all_sensors = sorted(set(win_by_sensor.keys()) | set(raw_by_sensor.keys()))
+        all_sensors = sorted(set(win_by_sensor.keys()) | set(uncovered_raw_by_sensor.keys()))
         summaries: list[dict[str, Any]] = []
+        missing_sensors: list[str] = []
+        unequal_window_sensors: list[str] = []
+
         for sname in all_sensors:
             wrows = win_by_sensor[sname]
-            rrows = raw_by_sensor[sname]
+            rrows = uncovered_raw_by_sensor[sname]
+            all_valid_raw = all_valid_raw_by_sensor[sname]
             active_w = [w for w in wrows if int(w.get("reading_count") or 0) > 0 and w.get("mean_value") is not None]
             valid_raw = [
                 r
                 for r in rrows
-                if str(r.get("quality_status") or "ok").lower() == "ok" and r.get("value") is not None
+                if str(r.get("quality_status") or "ok").lower() in {"ok", "recorded"} and r.get("value") is not None
             ]
 
-            total_count = sum(int(w["reading_count"]) for w in active_w) + len(valid_raw)
+            win_counts = [int(w["reading_count"]) for w in active_w]
+            if len(set(win_counts)) > 1:
+                unequal_window_sensors.append(sname)
+
+            total_win_count = sum(win_counts)
+            total_count = total_win_count + len(valid_raw)
             unit = next((w.get("unit") for w in wrows if w.get("unit")), None) or next(
                 (r.get("unit") for r in rrows if r.get("unit")), None
             )
@@ -542,30 +554,62 @@ class PostgresFarmDataProvider(FarmDataProvider):
             }
 
             if total_count == 0:
-                q_stat = sorted(statuses - {"ok"})[0] if (statuses - {"ok"}) else "no_reading"
+                q_stat = sorted(statuses - {"ok", "recorded"})[0] if (statuses - {"ok", "recorded"}) else "no_reading"
+                missing_sensors.append(sname)
                 summaries.append(
                     {
                         "sensor_name": sname,
                         "window_start": wrows[0].get("window_start") if wrows else None,
                         "mean_value": None,
+                        "weighted_window_mean": None,
+                        "unweighted_window_mean": None,
+                        "raw_mean_value": None,
                         "min_value": None,
                         "max_value": None,
                         "stddev_value": None,
                         "reading_count": 0,
+                        "window_count": len(wrows),
                         "first_value": None,
                         "last_value": None,
                         "unit": unit,
                         "quality_status": q_stat,
+                        "aggregation_basis": "no_reading",
                         "includes_partial_open_readings": False,
                         "open_readings_count": 0,
                     }
                 )
                 continue
 
+            weighted_win_mean = (
+                round(sum(float(w["mean_value"]) * int(w["reading_count"]) for w in active_w) / total_win_count, 4)
+                if active_w and total_win_count > 0
+                else None
+            )
+            unweighted_win_mean = (
+                round(sum(float(w["mean_value"]) for w in active_w) / len(active_w), 4)
+                if active_w
+                else None
+            )
+            raw_mean_val = (
+                round(sum(float(r["value"]) for r in all_valid_raw) / len(all_valid_raw), 4)
+                if (not raw_truncated and len(all_valid_raw) > 0 and len(all_valid_raw) == total_count)
+                else None
+            )
+
             weighted_sum = sum(float(w["mean_value"]) * int(w["reading_count"]) for w in active_w) + sum(
                 float(r["value"]) for r in valid_raw
             )
-            mean_val = round(weighted_sum / total_count, 4)
+            mean_val = raw_mean_val if raw_mean_val is not None else round(weighted_sum / total_count, 4)
+
+            if raw_mean_val is not None and active_w:
+                basis = "raw_readings_and_windows"
+            elif raw_mean_val is not None:
+                basis = "raw_readings"
+            elif active_w and valid_raw:
+                basis = "weighted_windows_plus_open_tail"
+            else:
+                basis = "weighted_windows"
+
             mins = [float(w["min_value"]) for w in active_w if w.get("min_value") is not None] + [
                 float(r["value"]) for r in valid_raw
             ]
@@ -583,7 +627,6 @@ class PostgresFarmDataProvider(FarmDataProvider):
                 else (active_w[-1].get("last_value") if active_w else None)
             )
 
-            # Pooled sample std deviation across closed windows + uncovered raw points when possible
             std_val: float | None = None
             if len(active_w) == 1 and not valid_raw and active_w[0].get("stddev_value") is not None:
                 std_val = round(float(active_w[0]["stddev_value"]), 4)
@@ -605,18 +648,51 @@ class PostgresFarmDataProvider(FarmDataProvider):
                     "sensor_name": sname,
                     "window_start": wrows[0].get("window_start") if wrows else None,
                     "mean_value": mean_val,
+                    "weighted_window_mean": weighted_win_mean,
+                    "unweighted_window_mean": unweighted_win_mean,
+                    "raw_mean_value": raw_mean_val,
                     "min_value": min(mins) if mins else None,
                     "max_value": max(maxs) if maxs else None,
                     "stddev_value": std_val,
                     "reading_count": total_count,
+                    "window_count": len(active_w),
                     "first_value": first_val,
                     "last_value": last_val,
                     "unit": unit,
                     "quality_status": "ok",
+                    "aggregation_basis": basis,
                     "includes_partial_open_readings": bool(valid_raw),
                     "open_readings_count": len(valid_raw),
                 }
             )
+
+        if requested_sensors:
+            present = {s["sensor_name"] for s in summaries if int(s.get("reading_count") or 0) > 0}
+            for req_s in requested_sensors:
+                if req_s not in present and req_s not in missing_sensors:
+                    missing_sensors.append(req_s)
+
+        notes = {
+            "missing_sensors": missing_sensors,
+            "unequal_count_window_sensors": unequal_window_sensors,
+            "authoritative_rule": "exact_raw_or_weighted_windows_never_unweighted_mean",
+        }
+        return summaries, notes, uncovered_raw_by_sensor
+
+    @classmethod
+    def _merge_windows_and_open_tail(
+        cls,
+        *,
+        window_rows: list[dict[str, Any]],
+        raw_rows: list[dict[str, Any]],
+        include_window_buckets: bool,
+    ) -> list[dict[str, Any]]:
+        summaries, _, uncovered_raw_by_sensor = cls._compute_authoritative_rollups(
+            window_rows=window_rows,
+            raw_rows=raw_rows,
+        )
+        if include_window_buckets and window_rows and not any(uncovered_raw_by_sensor.values()):
+            return window_rows
         return summaries
 
     async def query_telemetry(
@@ -642,6 +718,12 @@ class PostgresFarmDataProvider(FarmDataProvider):
             )
 
         s = self._schema
+        authoritative_summaries: list[dict[str, Any]] = []
+        aggregation_notes: dict[str, Any] = {
+            "missing_sensors": [],
+            "unequal_count_window_sensors": [],
+            "authoritative_rule": "exact_raw_or_weighted_windows_never_unweighted_mean",
+        }
         # Mode 1: Raw readings explicitly requested
         if aggregate == "raw":
             raw_ok, raw_reason = self.is_raw_telemetry_configured()
@@ -661,11 +743,18 @@ class PostgresFarmDataProvider(FarmDataProvider):
                 sensor_names=sensor_names,
                 start_time=start_time,
                 end_time=end_time,
+                limit=2000,
             )
             query_mode = "raw"
             try:
                 rows = await asyncio.to_thread(
                     self._run_readonly_sync, sql, params, farm_id=farm_id, plot_id=plot_id
+                )
+                authoritative_summaries, aggregation_notes, _ = self._compute_authoritative_rollups(
+                    window_rows=[],
+                    raw_rows=rows,
+                    requested_sensors=sensor_names,
+                    raw_truncated=(len(rows) >= 2000),
                 )
             except (SQLAlchemyError, TimeoutError, Exception) as exc:
                 code, msg = self._classify_db_exc(exc)
@@ -705,11 +794,45 @@ class PostgresFarmDataProvider(FarmDataProvider):
                     raw_tail = await asyncio.to_thread(
                         self._run_readonly_sync, r_sql, r_params, farm_id=farm_id, plot_id=plot_id
                     )
-                rows = self._merge_windows_and_open_tail(
+                authoritative_summaries, aggregation_notes, uncovered_tail = self._compute_authoritative_rollups(
                     window_rows=window_rows,
                     raw_rows=raw_tail,
-                    include_window_buckets=(window_minutes is not None),
+                    requested_sensors=sensor_names,
+                    raw_truncated=(len(raw_tail) >= 2000),
                 )
+                if window_minutes is not None:
+                    # Keep requested bucketed series cleanly without losing partial open-tail buckets
+                    rows = list(window_rows)
+                    for sname, tail_list in uncovered_tail.items():
+                        valid_t = [
+                            r for r in tail_list
+                            if str(r.get("quality_status") or "ok").lower() in {"ok", "recorded"} and r.get("value") is not None
+                        ]
+                        if valid_t:
+                            vals = [float(r["value"]) for r in valid_t]
+                            rows.append(
+                                {
+                                    "sensor_name": sname,
+                                    "window_start": valid_t[0].get("recorded_at"),
+                                    "window_end": valid_t[-1].get("recorded_at"),
+                                    "reading_count": len(valid_t),
+                                    "mean_value": round(sum(vals) / len(vals), 4),
+                                    "min_value": min(vals),
+                                    "max_value": max(vals),
+                                    "stddev_value": round(
+                                        math.sqrt(sum((v - (sum(vals) / len(vals))) ** 2 for v in vals) / (len(vals) - 1)), 4
+                                    )
+                                    if len(vals) >= 2
+                                    else None,
+                                    "first_value": vals[0],
+                                    "last_value": vals[-1],
+                                    "unit": valid_t[0].get("unit"),
+                                    "quality_status": "partial",
+                                    "is_open_tail_bucket": True,
+                                }
+                            )
+                else:
+                    rows = list(authoritative_summaries)
             except (SQLAlchemyError, TimeoutError, Exception) as exc:
                 code, msg = self._classify_db_exc(exc)
                 return ProviderTelemetryResult(
@@ -784,6 +907,23 @@ class PostgresFarmDataProvider(FarmDataProvider):
                 rows = await asyncio.to_thread(
                     self._run_readonly_sync, sql, params, farm_id=farm_id, plot_id=plot_id
                 )
+                if window_minutes is not None and rows:
+                    authoritative_summaries, aggregation_notes, _ = self._compute_authoritative_rollups(
+                        window_rows=rows,
+                        raw_rows=[],
+                        requested_sensors=sensor_names,
+                    )
+                else:
+                    authoritative_summaries = [
+                        {
+                            **dict(r),
+                            "raw_mean_value": round(float(r["mean_value"]), 4) if r.get("mean_value") is not None else None,
+                            "aggregation_basis": "raw_sql",
+                        }
+                        for r in rows
+                    ]
+                    present = {str(r["sensor_name"]) for r in rows if int(r.get("reading_count") or 0) > 0}
+                    aggregation_notes["missing_sensors"] = [sn for sn in sensor_names if sn not in present]
             except (SQLAlchemyError, TimeoutError, Exception) as exc:
                 code, msg = self._classify_db_exc(exc)
                 return ProviderTelemetryResult(
@@ -797,6 +937,7 @@ class PostgresFarmDataProvider(FarmDataProvider):
                 )
 
         if not rows:
+            aggregation_notes["missing_sensors"] = list(sensor_names)
             return ProviderTelemetryResult(
                 status="empty",
                 reason_code="no_reading",
@@ -804,6 +945,8 @@ class PostgresFarmDataProvider(FarmDataProvider):
                 plot_id=plot_id,
                 query_mode=query_mode,
                 series=[],
+                authoritative_summaries=[],
+                aggregation_notes=aggregation_notes,
                 coverage_status="no_reading",
                 observation_count=0,
                 time_coverage={"start": start_time.isoformat(), "end": end_time.isoformat()},
@@ -822,6 +965,8 @@ class PostgresFarmDataProvider(FarmDataProvider):
             plot_id=plot_id,
             query_mode=query_mode,
             series=rows,
+            authoritative_summaries=authoritative_summaries,
+            aggregation_notes=aggregation_notes,
             coverage_status=cov_status,
             observation_count=total_obs,
             time_coverage={"start": start_time.isoformat(), "end": end_time.isoformat()},
@@ -1284,13 +1429,59 @@ class PostgresFarmDataProvider(FarmDataProvider):
                 overall_status="no_reading",
             )
 
-        disabled = [
-            str(r.get("sensor_name") or r.get("device_id"))
-            for r in rows
-            if bool(r.get("disabled"))
-            or str(r.get("status", "")).lower() in {"disabled", "off"}
-            or str(r.get("raw_status", "")).lower() == "off"
-        ]
+        sensor_classifications: list[dict[str, Any]] = []
+        disabled: list[str] = []
+        historically_disabled: list[str] = []
+        offline_sensors: list[str] = []
+        missing_only_sensors: list[str] = []
+
+        for r in rows:
+            label = str(r.get("sensor_name") or r.get("device_id") or "unknown")
+            stat = str(r.get("status") or "unknown").lower()
+            raw_stat = str(r.get("raw_status") or stat).lower()
+            is_dis = bool(r.get("disabled")) or stat in {"disabled", "off"} or raw_stat == "off"
+            dis_cnt = int(r.get("disabled_count") or 0)
+            miss_cnt = int(r.get("missing_count") or 0)
+            off_win = int(r.get("offline_windows") or 0)
+            is_off = (not is_dis) and (stat == "offline" or raw_stat == "offline")
+
+            if is_dis:
+                telemetry_state = "disabled"
+                disabled.append(label)
+            elif is_off:
+                telemetry_state = "offline"
+                offline_sensors.append(label)
+            elif miss_cnt > 0 or stat in {"partial", "missing", "no_reading"}:
+                telemetry_state = "missing_readings" if stat != "no_reading" else "no_historical_data"
+            elif stat in {"ok", "recorded"}:
+                telemetry_state = "ok"
+            elif stat in {"not_configured", "unconfigured"}:
+                telemetry_state = "not_configured"
+            else:
+                telemetry_state = "unknown"
+
+            if not is_dis and dis_cnt > 0:
+                historically_disabled.append(label)
+            if not is_dis and dis_cnt == 0 and (miss_cnt > 0 or off_win > 0):
+                missing_only_sensors.append(label)
+
+            sensor_classifications.append(
+                {
+                    "sensor_name": r.get("sensor_name"),
+                    "device_id": r.get("device_id"),
+                    "telemetry_state": telemetry_state,
+                    "status": stat,
+                    "raw_status": raw_stat,
+                    "currently_disabled": is_dis,
+                    "historically_disabled": bool(dis_cnt > 0),
+                    "disabled_count": dis_cnt,
+                    "missing_count": miss_cnt,
+                    "offline_windows": off_win,
+                    "completeness_pct": r.get("completeness_pct"),
+                    "last_seen_at": str(r.get("last_seen_at")) if r.get("last_seen_at") is not None else None,
+                }
+            )
+
         raw_summary: dict[str, int] = defaultdict(int)
         for r in rows:
             rs = str(r.get("raw_status") or r.get("status") or "unknown").lower()
@@ -1326,4 +1517,9 @@ class PostgresFarmDataProvider(FarmDataProvider):
             disabled_count=disabled_total,
             offline_windows=offline_total,
             disabled_sensors=disabled,
+            currently_disabled_sensors=disabled,
+            historically_disabled_sensors=list(dict.fromkeys(historically_disabled)),
+            offline_sensors=list(dict.fromkeys(offline_sensors)),
+            missing_only_sensors=list(dict.fromkeys(missing_only_sensors)),
+            sensor_classifications=sensor_classifications,
         )

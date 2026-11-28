@@ -32,6 +32,11 @@ class FarmCoverageOutput(BaseModel):
     disabled_count: int = 0
     offline_windows: int = 0
     disabled_sensors: list[str] = Field(default_factory=list)
+    currently_disabled_sensors: list[str] = Field(default_factory=list)
+    historically_disabled_sensors: list[str] = Field(default_factory=list)
+    offline_sensors: list[str] = Field(default_factory=list)
+    missing_only_sensors: list[str] = Field(default_factory=list)
+    sensor_classifications: list[dict[str, Any]] = Field(default_factory=list)
     missing_windows: list[dict[str, Any]] = Field(default_factory=list)
 
 
@@ -99,6 +104,11 @@ class FarmCoverageTool(BaseTool[FarmCoverageInput, FarmCoverageOutput]):
             disabled_count=res.disabled_count,
             offline_windows=res.offline_windows,
             disabled_sensors=res.disabled_sensors,
+            currently_disabled_sensors=res.currently_disabled_sensors,
+            historically_disabled_sensors=res.historically_disabled_sensors,
+            offline_sensors=res.offline_sensors,
+            missing_only_sensors=res.missing_only_sensors,
+            sensor_classifications=res.sensor_classifications,
             missing_windows=res.missing_windows,
         )
         return ToolResult(
