@@ -27,12 +27,12 @@ tmp_hf_cache/
 hf_cache/
 torch_cache/
 
-# Temporary files, uploads, storage & logs
-tmp/
-temp/
-storage/
-uploads/
-logs/
+# Temporary files, uploads, storage & logs (root-anchored so source packages are never masked)
+/tmp/
+/temp/
+/storage/
+/uploads/
+/logs/
 *.log
 *.tmp
 *.bak
@@ -41,9 +41,9 @@ logs/
 *.sqlite3
 
 # Datasets, sample media & downloaded archives
-data/
-datasets/
-samples/
+/data/
+/datasets/
+/samples/
 *.zip
 *.tar
 *.tar.gz
@@ -52,12 +52,12 @@ samples/
 *.rar
 
 # PostgreSQL / local DB files
-pgdata/
+/pgdata/
 
 # Trained checkpoints, LoRA adapters & generated model artifacts
 # Track only lightweight evaluation reports in outputs/
-outputs/*
-!outputs/eval_*.json
+/outputs/*
+!/outputs/eval_*.json
 *.gguf
 *.pt
 *.pth
